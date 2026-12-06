@@ -468,6 +468,15 @@
   #lightbox .lb-name{ display:block; font-family:'Shippori Mincho',serif; font-size:17px; color:#fff; margin-bottom:4px; }
   #lightbox .lb-line{ display:block; font-size:13px; line-height:1.8; color:#eee6d4; }
   #lightbox .lb-close{ margin-top:16px; background:none; border:1px solid var(--line); color:var(--ink); padding:8px 22px; border-radius:100px; font-size:13px; cursor:pointer; }
+
+  /* ===== 読みやすさ：選択肢・ボタンに、ほんのり暗い背景 ===== */
+  .choice-btn{ background:rgba(12,12,16,.70); border-color:rgba(243,236,216,.30); color:#f7f2e8; }
+  @media (hover:hover) and (pointer:fine){
+    .choice-btn:hover{ background:rgba(30,28,38,.82); }
+  }
+  .choice-btn:active{ background:rgba(30,28,38,.86); }
+  .choice-btn .delta-hint{ opacity:.85; }
+  .beat-continue-btn{ background:rgba(12,12,16,.70); }
 </style>
 
 </head>
@@ -2445,15 +2454,8 @@ function updatePortrait(){
   if(dot.dataset.cur !== src){ dot.dataset.cur = src; dot.style.backgroundImage = "url('" + src + "')"; }
   const box = document.getElementById('portrait');
   const img = document.getElementById('portrait-img');
-  if(state.eventIndex !== 0){ box.classList.add('hide'); return; }
-  box.classList.remove('hide');
-  if(img.dataset.cur !== src){
-    img.dataset.cur = src;
-    img.alt = DATA[key].name;
-    img.onerror = ()=>{ box.classList.add('noimg'); };
-    box.classList.remove('noimg');
-    img.src = src;
-  }
+  /* 読みづらいので、物語の最初の大きな立ち絵は出さない(画像の読み込みもしない) */
+  box.classList.add('hide');
 }
 
 /* --- エンドカード(体験の記憶) ---
@@ -2798,8 +2800,19 @@ function updateGauge(){
    smoothではなくautoにする(グイッと動く違和感を避け、瞬時に切り替える) */
 function resetScroll(){
   window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-  const sceneEl = document.querySelector('.scene');
-  if(sceneEl) sceneEl.scrollIntoView({ behavior: 'auto', block: 'start' });
+  /* 本文の1行目が、画面の上から約28%の高さに来る位置まで送る(上すぎず、下すぎない)。
+     本文と選択肢が入ったあとで位置を決めるため、描画の直後にもう一度そろえる */
+  const place = ()=>{
+    const textEl = document.getElementById('scene-text');
+    const gameEl = document.getElementById('screen-game');
+    if(!textEl || !gameEl || gameEl.classList.contains('hidden')) return;
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    const y = textEl.getBoundingClientRect().top;
+    const target = Math.max(0, Math.round(y - window.innerHeight * 0.28));
+    if(target > 0) window.scrollTo({ top: target, left: 0, behavior: 'auto' });
+  };
+  place();
+  requestAnimationFrame(place);
 }
 
 function renderEvent(){
