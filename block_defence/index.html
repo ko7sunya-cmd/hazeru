@@ -2,1483 +2,169 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#070a12">
-<title>BLOCK DEFENSE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BLOCK DEFENSE ―落ちゲー×タワーディフェンス―|はぜるの作品</title>
+<meta name="description" content="落ちてくるブロックを積んでタワーにし、押し寄せる敵から拠点を守る『BLOCK DEFENSE』。ラインを消すとブロックが強くなる、落ちゲー×タワーディフェンス。スマホ対応、登録不要の無料ブラウザゲーム。ランキングつき。">
+<link rel="canonical" href="https://hazerusenkou.stream/block_defence/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="はぜるの作品">
+<meta property="og:title" content="BLOCK DEFENSE ―落ちゲー×タワーディフェンス―">
+<meta property="og:description" content="ブロックを積んでタワーにし、敵から拠点を守る。ラインを消すと強くなる、無料のブラウザゲーム。">
+<meta property="og:url" content="https://hazerusenkou.stream/block_defence/">
+<meta property="og:image" content="https://hazerusenkou.stream/block_defence/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-16H70SRKMV"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-16H70SRKMV');
+</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6184646083017768" crossorigin="anonymous"></script>
 <style>
-  :root{
-    --bg: #070a12;
-    --panel: #0f1524;
-    --panel-2: #141c30;
-    --line: #212c47;
-    --cyan: #4dd9ff;
-    --magenta: #c04dff;
-    --amber: #ff9d4d;
-    --red: #ff4d6a;
-    --green: #4dffb0;
-    --yellow: #ffe14d;
-    --text: #e7ecf7;
-    --muted: #7c8aa8;
-    --sat: env(safe-area-inset-top, 0px);
-    --sab: env(safe-area-inset-bottom, 0px);
-    --sal: env(safe-area-inset-left, 0px);
-    --sar: env(safe-area-inset-right, 0px);
-  }
-  *{
-    box-sizing:border-box; -webkit-tap-highlight-color: transparent;
-    -webkit-user-select:none; user-select:none;
-    -webkit-touch-callout:none;
-  }
-  html,body{
-    margin:0; padding:0;
-    height:100%;
-    overscroll-behavior:none;
-    background:#000;
-  }
-  body{
-    color: var(--text);
-    font-family:'Rajdhani', sans-serif;
-    touch-action:none;
-    overflow:hidden;
-    position:fixed; inset:0;
-  }
-  h1,h2,h3,.num,.brand{ font-family:'Orbitron', sans-serif; }
-
-  .shell{
-    width:100%;
-    max-width: 480px;
-    height:100%;
-    height:100dvh;
-    margin:0 auto;
-    background: radial-gradient(ellipse at 50% -10%, #10192e 0%, var(--bg) 60%);
-    display:flex;
-    flex-direction:column;
-    position:relative;
-    box-shadow: 0 0 60px rgba(0,0,0,.6);
-  }
-
-  /* ---------------- top bar ---------------- */
-  .topbar{
-    flex-shrink:0;
-    padding: calc(8px + var(--sat)) calc(10px + var(--sar)) 6px calc(10px + var(--sal));
-    display:flex;
-    align-items:center;
-    gap:8px;
-  }
-  .chip{
-    background: linear-gradient(180deg, var(--panel-2), var(--panel));
-    border:1px solid var(--line);
-    border-radius:8px;
-    padding:5px 9px;
-    flex-shrink:0;
-  }
-  .chip .label{ font-size:9px; letter-spacing:1px; color:var(--muted); text-transform:uppercase; line-height:1; }
-  .chip .num{ font-size:16px; line-height:1.3; }
-
-  .hpchip{ flex:1; min-width:0; }
-  .bar-track{
-    height:9px;
-    background:#0a0f1c;
-    border-radius:5px;
-    overflow:hidden;
-    border:1px solid var(--line);
-    margin-top:3px;
-  }
-  .bar-fill{ height:100%; border-radius:5px; transition: width .25s ease; }
-  .xp-fill{ background: linear-gradient(90deg, var(--magenta), var(--cyan)); }
-  .hp-fill{ background: linear-gradient(90deg, var(--red), var(--green)); }
-
-  .iconbtn{
-    width:34px; height:34px;
-    border-radius:8px;
-    background: linear-gradient(180deg, var(--panel-2), var(--panel));
-    border:1px solid var(--line);
-    color:var(--cyan);
-    display:flex; align-items:center; justify-content:center;
-    font-size:15px;
-    flex-shrink:0;
-  }
-
-  .topbar2{
-    flex-shrink:0;
-    padding: 0 calc(10px + var(--sar)) 6px calc(10px + var(--sal));
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:8px;
-  }
-  .mini{ font-size:11px; color:var(--muted); display:flex; gap:10px; }
-  .mini b{ color:var(--text); font-weight:600; }
-  .next-mini{ display:flex; align-items:center; gap:6px; }
-  #nextCanvas{ background:#060911; border:1px solid var(--line); border-radius:6px; }
-
-  /* ---------------- stage ---------------- */
-  .stage{
-    flex:1;
-    min-height:0;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    padding: 0 8px;
-    position:relative;
-  }
-  #gameCanvas{
-    background:#060911;
-    border:1px solid var(--line);
-    border-radius:8px;
-    touch-action:none;
-    box-shadow: 0 0 0 1px rgba(77,217,255,.04);
-  }
-
-  .flash{
-    position:absolute; inset:0;
-    border-radius:8px;
-    pointer-events:none;
-    box-shadow: inset 0 0 0 0 rgba(0,0,0,0);
-    transition: box-shadow .1s ease;
-  }
-
-  /* ---------------- controls ---------------- */
-  .controls{
-    flex-shrink:0;
-    padding: 6px calc(10px + var(--sar)) calc(10px + var(--sab)) calc(10px + var(--sal));
-    display:flex;
-    flex-direction:column;
-    gap:8px;
-  }
-  .ctrl-row{ display:flex; gap:8px; }
-  /* ---- Pad: [左][右] 隙間 [直下][回転] ---- */
-  .famipad{
-    display:flex; align-items:center; gap:8px;
-    width:100%;
-    padding:2px 0 0;
-    user-select:none; -webkit-user-select:none;
-    touch-action:none;
-  }
-  .pbtn{
-    flex:1 1 0; min-width:0;
-    aspect-ratio:1 / 1;          /* 四角 */
-    max-height:84px;
-    background: linear-gradient(180deg, var(--panel-2), var(--panel));
-    border:1.5px solid var(--cyan);
-    border-radius:12px;
-    color:var(--cyan);
-    font-size:28px; line-height:1;
-    display:flex; align-items:center; justify-content:center;
-    transition: background .08s ease, transform .08s ease;
-  }
-  .pbtn.on{ background:rgba(77,217,255,.22); transform:scale(.95); }
-  .pbtn.drop{ border-color:var(--amber); color:var(--amber); }
-  .pbtn.drop.on{ background:rgba(255,157,77,.22); }
-  .pbtn.rot{ border-color:var(--magenta); color:var(--magenta); }
-  .pbtn.rot.on{ background:rgba(192,77,255,.22); }
-  .pgap{ flex:0 0 14px; }
-  .pbtn.drop{ flex:2 1 0; aspect-ratio:auto; height:84px; max-height:none; }
-  .rot-hint{ position:absolute; left:50%; bottom:14px; transform:translateX(-50%); padding:6px 14px; border-radius:20px; background:rgba(192,77,255,.18); border:1px solid var(--magenta); color:var(--magenta); font-size:14px; letter-spacing:1px; pointer-events:none; opacity:0; transition:opacity .4s; white-space:nowrap; }
-  .rot-hint.show{ opacity:1; }
-
-  /* ---------------- overlays ---------------- */
-  .overlay{
-    position:absolute; inset:0;
-    background: rgba(4,6,12,.86);
-    backdrop-filter: blur(3px);
-    display:flex; align-items:center; justify-content:center;
-    z-index:50;
-    padding: calc(16px + var(--sat)) 16px calc(16px + var(--sab));
-  }
-  .hidden{ display:none !important; }
-  .modal{
-    background: linear-gradient(180deg, var(--panel-2), var(--panel));
-    border:1px solid var(--line);
-    border-radius:14px;
-    padding:22px;
-    max-width: 400px;
-    width:100%;
-    max-height:100%;
-    overflow:auto;
-    text-align:center;
-    box-shadow: 0 0 60px rgba(77,217,255,.08);
-  }
-  .modal h2{
-    color:var(--cyan);
-    letter-spacing:2px;
-    font-size:19px;
-    margin: 0 0 6px;
-    text-shadow: 0 0 14px rgba(77,217,255,.4);
-  }
-  .modal p{ color:var(--muted); font-size:13.5px; margin:0 0 16px; line-height:1.6; text-align:left; }
-  .modal .stats{ display:flex; justify-content:center; gap:20px; margin-bottom:16px; }
-  .modal .stats div{ text-align:center; }
-  .modal .stats .num{ font-size:24px; color:var(--text); }
-  .modal .stats .label{ font-size:10px; color:var(--muted); }
-
-  .upgrade-list{ display:flex; flex-direction:column; gap:9px; margin-bottom:4px; }
-  .upgrade-opt{
-    text-align:left;
-    background: var(--panel-2);
-    border:1px solid var(--line);
-    border-radius:8px;
-    padding:11px 13px;
-    cursor:pointer;
-    touch-action:manipulation;
-  }
-  .upgrade-opt:active{ border-color: var(--cyan); background: rgba(77,217,255,.1); }
-  .upgrade-opt .u-name{ font-family:'Orbitron',sans-serif; font-size:13.5px; color:var(--cyan); margin-bottom:3px; }
-  .upgrade-opt .u-desc{ font-size:12px; color:var(--muted); }
-
-  .legend{ display:flex; flex-direction:column; gap:7px; text-align:left; margin-bottom:6px; }
-  .legend-item{ display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--muted); }
-  .swatch{ width:13px; height:13px; border-radius:3px; flex-shrink:0; }
-  .legend-item b{ color:var(--text); font-weight:600; margin-right:2px; }
-  .legend-item .role{ margin-left:auto; font-size:11px; }
-
-  .btn{
-    font-family:'Orbitron',sans-serif;
-    background: var(--panel-2);
-    border:1px solid var(--cyan);
-    color: var(--cyan);
-    padding:13px 14px;
-    border-radius:8px;
-    cursor:pointer;
-    font-size:13px;
-    letter-spacing:1px;
-    touch-action:manipulation;
-  }
-  .btn:active{ background: rgba(77,217,255,.15); }
-  .btn.wide{ width:100%; }
-  .btn.magenta{ border-color: var(--magenta); color: var(--magenta); }
-  .btn.magenta:active{ background: rgba(192,77,255,.15); }
+  :root{ --bg:#070a12; --panel:#0f1524; --panel2:#141c30; --line:#212c47; --cyan:#4dd9ff; --mag:#c04dff; --amber:#ff9d4d; --green:#4dffb0; --text:#e7ecf7; --muted:#9aa7c4; }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{ font-family:'Zen Kaku Gothic New',sans-serif; color:var(--text); line-height:1.9; font-size:15.5px; background:radial-gradient(ellipse at 50% -10%,#10192e 0%,var(--bg) 60%) fixed, #070a12; min-height:100vh; }
+  a{color:var(--cyan);}
+  .wrap{ max-width:760px; margin:0 auto; padding:20px 20px 70px; }
+  .crumb{ font-size:12.5px; opacity:.85; margin-bottom:16px; }
+  .crumb a{ color:var(--text); text-decoration:none; border-bottom:1px solid var(--line); }
+  .hero{ text-align:center; }
+  .brand{ font-family:'Orbitron',sans-serif; font-weight:900; font-size:clamp(30px,9vw,52px); letter-spacing:.06em; margin:8px 0 4px; color:var(--cyan); text-shadow:0 0 22px rgba(77,217,255,.5); line-height:1.15; }
+  .brand span{ color:var(--mag); text-shadow:0 0 22px rgba(192,77,255,.5); }
+  .sub{ color:var(--muted); margin:0; font-size:15px; letter-spacing:.08em; }
+  .shots{ display:flex; gap:14px; justify-content:center; margin:26px 0 8px; }
+  .shots img{ width:calc(50% - 7px); max-width:230px; height:auto; border-radius:14px; border:1px solid var(--cyan); box-shadow:0 0 30px -8px rgba(77,217,255,.5); }
+  .catch{ text-align:center; font-size:17px; font-weight:700; margin:22px 0 0; }
+  .cta{ text-align:center; margin:22px 0 8px; }
+  .btn{ display:inline-block; padding:15px 40px; background:var(--cyan); color:#04101a; font-weight:900; font-size:17px; letter-spacing:.12em; text-decoration:none; border-radius:999px; box-shadow:0 8px 24px -8px rgba(77,217,255,.6); }
+  .meta{ text-align:center; font-size:12.5px; opacity:.75; margin:10px 0 0; }
+  h2{ font-size:22px; margin:54px 0 14px; padding-left:12px; border-left:4px solid var(--cyan); line-height:1.5; }
+  p{ margin:0 0 14px; }
+  .box{ border:1px solid var(--line); border-radius:14px; padding:16px 18px; background:linear-gradient(180deg,var(--panel2),var(--panel)); margin-bottom:12px; }
+  .steps{ counter-reset:s; list-style:none; padding:0; margin:0; }
+  .steps li{ counter-increment:s; position:relative; padding:14px 16px 14px 58px; margin-bottom:10px; border:1px solid var(--line); border-radius:12px; background:linear-gradient(180deg,var(--panel2),var(--panel)); }
+  .steps li::before{ content:counter(s); position:absolute; left:16px; top:50%; transform:translateY(-50%); width:30px; height:30px; border-radius:50%; background:var(--cyan); color:#04101a; font-weight:900; display:flex; align-items:center; justify-content:center; font-family:'Orbitron',sans-serif; font-size:14px; }
+  .feat{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:560px){ .feat{grid-template-columns:1fr;} }
+  .feat .box{ margin:0; } .feat b{ color:var(--cyan); }
+  table{ width:100%; border-collapse:collapse; font-size:14px; }
+  th,td{ border-bottom:1px solid var(--line); padding:9px 8px; text-align:left; vertical-align:top; }
+  th{ color:var(--muted); font-size:12.5px; }
+  .tag{ display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:6px; font-family:'Orbitron',sans-serif; font-size:12px; font-weight:700; color:#0a0e17; }
+  small{ display:block; color:var(--muted); font-size:12.5px; }
+  details{ border:1px solid var(--line); border-radius:12px; padding:12px 16px; margin-bottom:10px; background:linear-gradient(180deg,var(--panel2),var(--panel)); }
+  summary{ cursor:pointer; font-weight:700; }
+  details p{ margin:10px 0 0; font-size:14.5px; }
+  .tips{ margin:0; padding-left:20px; } .tips li{ margin-bottom:8px; }
+  footer{ margin-top:60px; text-align:center; font-size:13px; opacity:.85; }
+  footer a{ color:var(--text); margin:0 8px; }
 </style>
 </head>
 <body>
+<div class="wrap">
+  <nav class="crumb"><a href="../index.html">はぜるの作品</a> &rsaquo; BLOCK DEFENSE</nav>
 
-<div class="shell" id="shell">
-
-  <div class="topbar">
-    <div class="chip"><div class="label" data-i18n="lvLabel">LV</div><div class="num" id="levelNum">1</div></div>
-    <div class="chip hpchip">
-      <div class="label"><span data-i18n="hpLabel">拠点 HP</span> <span id="regenText" style="color:var(--green);font-size:9px;margin-left:4px;"></span><span id="hpText" style="float:right;color:var(--text)">100/100</span></div>
-      <div class="bar-track"><div class="bar-fill hp-fill" id="hpFill" style="width:100%"></div></div>
+  <header class="hero">
+    <h1 class="brand">BLOCK <span>DEFENSE</span></h1>
+    <p class="sub">落ちゲー × タワーディフェンス</p>
+    <div class="shots">
+      <img src="img/screen_start.webp" alt="BLOCK DEFENSEのスタート画面" width="460" height="920" decoding="async">
+      <img src="img/screen_play.webp" alt="ブロックを積んでタワーを作るプレイ画面" width="460" height="920" decoding="async">
     </div>
-    <div class="iconbtn" id="rankBtn">🏆</div>
-    <div class="iconbtn" id="muteBtn">🔊</div>
-    <div class="iconbtn" id="infoBtn">?</div>
-    <div class="iconbtn" id="pauseBtn">II</div>
+    <p class="catch">積んだブロックが、そのまま砲台になる。</p>
+    <div class="cta"><a class="btn" href="play.html">いますぐ遊ぶ</a></div>
+    <p class="meta">無料・登録不要・スマホ対応。日本語と英語に対応しています。</p>
+  </header>
+
+<main>
+  <h2>どんなゲーム?</h2>
+  <p>『BLOCK DEFENSE』は、落ちてくるブロックを積み上げて<b>タワー</b>を作り、右から押し寄せる敵から、左端の拠点を守るゲームです。パズルゲームの「落ちゲー」と、「タワーディフェンス」を一つにしました。スマホのブラウザで、そのまま遊べます。</p>
+  <p>ブロックは、地面に着いた瞬間から、自動で敵を攻撃する砲台になります。どこに、どの形のブロックを置くかで、守りの強さが決まります。序盤の敵は、ゆるやかです。ただ、時間がたつほど、敵は強く、速く、多くなっていきます。いつかは押し切られます。だから、<b>どれだけ長く守り切れるか</b>に挑戦するゲームです。</p>
+  <p>ふつうの落ちゲーと違って、ラインを消すことが目的ではありません。ラインを消すと、そのラインを作っていた種類の砲台が、強くなります。何を積んで、どれを消すか。その選び方が、このゲームの勝負どころです。</p>
+
+  <h2>遊び方</h2>
+  <ol class="steps">
+    <li><b>ブロックを左右に動かす。</b>画面下の◀と▶のボタンで、落ちてくるブロックを動かします。押し続けると、続けて動きます。</li>
+    <li><b>盤面をタップして回転する。</b>回転ボタンはありません。画面の盤面のあたりを、タップすると、ブロックが右回りに回ります。</li>
+    <li><b>⤓ボタンで、一気に落とす。</b>右下の大きなボタンを押すと、ブロックがその場所まで、一気に落ちて固定されます。</li>
+    <li><b>着地したブロックが砲台になる。</b>置いたブロックは、同じ行を歩いてくる敵を、自動で撃ちます。敵が通る行に、砲台を置きましょう。</li>
+    <li><b>拠点のHPが0になると終わり。</b>敵が左端に着くと、拠点のHPが減ります。HPは、時間とともに少しずつ回復します。</li>
+  </ol>
+  <p class="meta" style="text-align:left;margin-top:12px;">パソコンでは、矢印キーで移動、↑かXで回転、スペースかZで一気に落下、Pで一時停止です。くわしい説明は、<a href="block-defense-manual.html">説明書のページ</a>にまとめてあります。</p>
+
+  <h2>見どころ</h2>
+  <div class="feat">
+    <div class="box"><b>9種類のブロック、9つの役割</b><br>形によって、砲台の役割が決まります。遠くまで撃てる狙撃機、範囲に当たる砲撃機、速く連射する連射機、敵を遅くする氷結機など、全部で9種類あります。</div>
+    <div class="box"><b>ラインを消すと、種類ごとに強くなる</b><br>横一列を埋めて消すと、そのラインに含まれていた種類が、すべて1レベル上がります。攻撃力が上がり、攻撃間隔が縮み、レベルが進むと射程も伸びます。</div>
+    <div class="box"><b>守りを手放して、強さを得る</b><br>ラインを消すと、その行の砲台は、なくなります。守りを少し手放して、強化を得る。そのやりくりが、判断のおもしろさです。</div>
+    <div class="box"><b>回復ブロックで、粘る</b><br>回復機(H)は、攻撃しません。置いた分だけ、拠点の自然回復が速くなります。後半を耐えるために、早めに置くのがコツです。</div>
+    <div class="box"><b>序盤はゆるく、後半は一気に</b><br>敵は、時間とともに、HPも速さも増えていきます。10分を過ぎるころには、出現の間隔も、0.5秒ほどまで縮みます。</div>
+    <div class="box"><b>ランキングで競える</b><br>自己ベストを更新すると、自動でランキングに登録されます。名前の入力は、いりません。自動でつくIDで、参加できます。</div>
   </div>
 
-  <div class="topbar2">
-    <div class="mini">
-      <span><span data-i18n="scoreLabel">SCORE</span> <b id="scoreNum">0</b></span>
-      <span><span data-i18n="timeLabel">TIME</span> <b id="timeNum">00:00</b></span>
-      <span><span data-i18n="killLabel">KILL</span> <b id="killNum">0</b></span>
-    </div>
-    <div class="mini" style="gap:6px;">
-      <span><span data-i18n="idLabel">ID</span> <b id="playerIdText">-</b></span>
-      <span id="rerollBtn" style="cursor:pointer;">🔀</span>
-    </div>
-  </div>
-  <div class="topbar2" style="padding-top:0;">
-    <span></span>
-    <div class="next-mini">
-      <span style="font-size:9px;letter-spacing:1px;color:var(--muted)" data-i18n="nextLabel">NEXT</span>
-      <canvas id="nextCanvas" width="40" height="40"></canvas>
-    </div>
-  </div>
-  <div class="bar-track" style="margin:0 12px 6px;"><div class="bar-fill xp-fill" id="xpFill" style="width:0%"></div></div>
-
-  <div class="stage">
-    <canvas id="gameCanvas"></canvas>
-    <div class="rot-hint" id="rotHint"></div>
-    <div class="flash" id="flashFx"></div>
-
-    <!-- START MODAL -->
-    <div class="overlay" id="startOverlay">
-      <div class="modal">
-        <h2>BLOCK DEFENSE</h2>
-        <p data-i18n="startDesc">落ちてくるブロックを組んで、拠点を守るタワーへと変えろ。敵は無限に押し寄せる。倒すほどレベルが上がり、タワーは強化される。</p>
-        <div class="upgrade-list" style="margin-bottom:16px;">
-          <div class="upgrade-opt" style="cursor:default;">
-            <div class="u-name" data-i18n="startRuleName">ルール</div>
-            <div class="u-desc" data-i18n="startRuleDesc">ブロックを積んでタワー化 → 敵の通るレーンに置いて自動攻撃。横一列を埋めて消すと、そのラインを作った種類のタワーが強化される。回復機(H)を置くと拠点の自然回復が速くなる。拠点HPが0でゲームオーバー。</div>
-          </div>
-        </div>
-        <div class="ctrl-row" style="gap:10px;">
-          <button class="btn wide" id="startBtnJa">日本語で開始 ▶</button>
-          <button class="btn wide" id="startBtnEn">Start in English ▶</button>
-        </div>
-        <a href="block-defense-manual.html" target="_blank" rel="noopener" data-i18n="manualLink" style="display:block; text-align:center; margin-top:12px; font-size:12.5px; color:var(--muted); text-decoration:underline;">📖 遊び方を詳しく見る(別タブで開きます)</a>
-      </div>
-    </div>
-
-    <!-- LEVEL UP MODAL -->
-    <div class="overlay hidden" id="levelUpOverlay">
-      <div class="modal">
-        <h2>LEVEL UP!</h2>
-        <p style="text-align:center;" data-i18n="levelUpDesc">強化するアップグレードを1つ選択</p>
-        <div class="upgrade-list" id="upgradeList"></div>
-      </div>
-    </div>
-
-    <!-- GAME OVER MODAL -->
-    <div class="overlay hidden" id="gameOverOverlay">
-      <div class="modal">
-        <h2 style="color:var(--red); text-shadow:0 0 14px rgba(255,77,106,.5);" data-i18n="gameOverTitle">拠点陥落</h2>
-        <p style="text-align:center;" data-i18n="gameOverDesc">防衛線が突破されました。</p>
-        <div class="stats">
-          <div><div class="num" id="finalScore">0</div><div class="label">Score</div></div>
-          <div><div class="num" id="finalLevel">1</div><div class="label">Level</div></div>
-          <div><div class="num" id="finalTime">00:00</div><div class="label">Time</div></div>
-        </div>
-        <p id="rankSubmitMsg" style="text-align:center; color:var(--muted); font-size:12.5px;"></p>
-        <button class="btn wide magenta" id="restartBtn" data-i18n="restartBtn">もう一度防衛する ▶</button>
-      </div>
-    </div>
-
-    <!-- INFO MODAL -->
-    <div class="overlay hidden" id="infoOverlay">
-      <div class="modal">
-        <h2 data-i18n="infoTitle">操作 / タワー適性</h2>
-        <p style="margin-bottom:10px;" data-i18n="infoControlsText">◀▶で移動、⤓ハードドロップ、盤面エリアをタップで回転。</p>
-        <div class="legend" id="legendBox"></div>
-        <button class="btn wide" id="infoCloseBtn" data-i18n="closeBtn">閉じる</button>
-      </div>
-    </div>
-
-    <!-- RANKING MODAL -->
-    <div class="overlay hidden" id="rankOverlay">
-      <div class="modal">
-        <h2 data-i18n="rankTitle">🏆 ランキング</h2>
-        <p style="text-align:center;"><span data-i18n="rankMyIdLabel">あなたのID:</span> <b id="rankMyId" style="color:var(--cyan)">-</b></p>
-        <div class="upgrade-list" id="rankList" style="text-align:left; margin-bottom:14px;"></div>
-        <button class="btn wide" id="rankCloseBtn" data-i18n="closeBtn">閉じる</button>
-      </div>
-    </div>
+  <h2>ブロックの種類</h2>
+  <p>同じ場所に置いても、ブロックの種類で、砲台の役割が変わります。次の数値は、レベル0のときのものです。</p>
+  <div class="box" style="padding:8px 14px;">
+    <table>
+      <tr><th>形</th><th>名前</th><th>特徴</th></tr>
+      <tr><td><span class="tag" style="background:#4dd9ff;">I</span></td><td>狙撃機</td><td>射程が長く、火力も高い。<small>攻撃15 / 間隔0.9秒 / 射程5マス</small></td></tr>
+      <tr><td><span class="tag" style="background:#ffe14d;">O</span></td><td>砲撃機</td><td>上下の行にも、巻き込みダメージ。<small>攻撃8 / 間隔1.0秒 / 射程3マス</small></td></tr>
+      <tr><td><span class="tag" style="background:#c04dff;">T</span></td><td>連射機</td><td>一発は軽いが、非常に速く連射する。<small>攻撃4 / 間隔0.32秒 / 射程3マス</small></td></tr>
+      <tr><td><span class="tag" style="background:#4dffb0;">S</span></td><td>氷結機</td><td>攻撃した敵の動きを、しばらく遅くする。<small>攻撃5 / 間隔0.8秒 / 射程3マス</small></td></tr>
+      <tr><td><span class="tag" style="background:#ff4d6a;">Z</span></td><td>重砲機</td><td>射程は短いが、一発の火力は最大。<small>攻撃22 / 間隔1.45秒 / 射程2マス</small></td></tr>
+      <tr><td><span class="tag" style="background:#4d7bff;">J</span></td><td>標準機</td><td>火力・射程・速さのバランス型。<small>攻撃8 / 間隔0.7秒 / 射程3マス</small></td></tr>
+      <tr><td><span class="tag" style="background:#ff9d4d;">L</span></td><td>強化機</td><td>標準機より、少しだけ全体が高い。<small>攻撃10 / 間隔0.65秒 / 射程3マス</small></td></tr>
+      <tr><td><span class="tag" style="background:#ff8ad8;">V</span></td><td>縦砲機</td><td>縦に3マス。自分の列を通る敵を、行をまたいで撃つ。<small>攻撃7 / 間隔0.6秒 / 上下6行まで</small></td></tr>
+      <tr><td><span class="tag" style="background:#f2f6ff;">H</span></td><td>回復機</td><td>攻撃はしない。拠点の自然回復を速くする。</td></tr>
+    </table>
   </div>
 
-  <div class="controls">
-    <div class="famipad" id="famipad">
-      <div class="pbtn mv" data-key="left">◀</div>
-      <div class="pbtn mv" data-key="right">▶</div>
-      <div class="pgap"></div>
-      <div class="pbtn drop" data-key="b">⤓</div>
-    </div>
+  <h2>敵と、難しさの上がり方</h2>
+  <p>敵には、3つのタイプがいます。赤い通常タイプは、基本の敵です。黄色い高速タイプは、1分ほどたってから出て、HPは低いのですが、足が約2倍速くなります。紫の重量タイプは、2分ほどたってから出て、動きは遅いものの、HPが高く、拠点への被害も大きくなります。</p>
+  <p>敵の強さは、経過時間で上がっていきます。通常タイプのHPは、10秒で18、2分で44、5分で103、10分で245が目安です。出現の間隔も、約2.4秒から、10分後には約0.5秒まで縮みます。強化と回復が、どこまで追いつくかを試すゲームです。</p>
+
+  <h2>攻略のコツ</h2>
+  <div class="box">
+    <ul class="tips">
+      <li>敵が出るのは、積んだ一番高い所の2段上から、下の行です。まず下の段を埋めて、守れる行を広げましょう。</li>
+      <li>縦砲機(V)を縦に置くと、その列を通る敵を、上下6行まで狙えます。砲台が届かない行の、穴埋めに便利です。</li>
+      <li>回復機(H)は、早めに数個置いておくと、後半の粘りが変わります。ただし、Hのある行を消すと、そのHもなくなります。</li>
+      <li>いろいろな種類が混ざった行を消すと、多くの種類を、一度に強化できます。</li>
+      <li>重砲機(Z)は、射程が短いので、周りを他の砲台で守りましょう。</li>
+    </ul>
   </div>
 
+  <h2>遊ぶ前に</h2>
+  <div class="box">
+    <p>・無料で遊べます。会員登録やインストールは、いりません。</p>
+    <p>・スマホは、縦向きがおすすめです。ゲーム中は、画面が動かないよう、拡大の操作を止めています。</p>
+    <p>・BGMが流れます。電車の中などでは、画面の上の🔊ボタンで、音を切ってください。</p>
+    <p style="margin:0;">・ランキングは、インターネットにつながっているときだけ使えます。自己ベストは、お使いのブラウザにも保存されます。</p>
+  </div>
+
+  <h2>よくある質問</h2>
+  <details><summary>スマホで遊べますか?</summary><p>はい、スマホを中心に作っています。画面下の3つのボタンと、盤面のタップだけで、すべて操作できます。パソコンのキーボードでも、遊べます。</p></details>
+  <details><summary>ブロックを回転するボタンはどこですか?</summary><p>回転ボタンはありません。盤面のあたりを、タップすると回転します。ゲームの開始直後に、数秒だけ、ヒントが出ます。</p></details>
+  <details><summary>ラインを消すと、なぜ強くなるのですか?</summary><p>そのラインを作っていた種類の砲台が、1レベル上がります。上がった種類は、盤面にあるものも、これから置くものも、強くなります。ただし、消した行の砲台は、なくなります。</p></details>
+  <details><summary>ランキングの名前は変えられますか?</summary><p>名前は、自動でつきます。自由な入力はできません。気に入らないときは、画面の上の🔀ボタンで、IDを引き直せます。そのときは、ランキングには、新しい参加者として載ります。</p></details>
+  <details><summary>英語でも遊べますか?</summary><p>はい。スタート画面で、「Start in English」を選ぶと、英語で遊べます。説明書も、日本語と英語の両方があります。</p></details>
+
+  <div class="cta" style="margin-top:40px;"><a class="btn" href="play.html">いますぐ遊ぶ</a></div>
+  <p class="meta"><a href="block-defense-manual.html">説明書・遊び方ガイドを見る</a></p>
+</main>
+
+  <footer>
+    <p><a href="../index.html">はぜるの作品トップ</a>|<a href="../about.html">このサイトについて</a>|<a href="../privacy.html">プライバシーポリシー</a></p>
+    <p>&copy; 2026 はぜる</p>
+  </footer>
 </div>
-
-<audio id="bgm" src="bgm.mp3" loop preload="auto"></audio>
-
-<!-- ============================================================
-     ランキング機能(Firebase Firestore)
-     設定手順:
-     1) https://console.firebase.google.com で無料プロジェクトを作成
-     2) 「Firestore Database」を有効化(本番モードでOK)
-     3) プロジェクト設定 → 全般 → マイアプリ → ウェブアプリを追加 して
-        表示される firebaseConfig の値を下の FIREBASE_CONFIG に貼り付け
-     4) Firestore の「ルール」タブに以下を貼り付けて公開:
-
-        rules_version = '2';
-        service cloud.firestore {
-          match /databases/{database}/documents {
-            match /scores/{playerId} {
-              allow read: if true;
-              allow write: if request.resource.data.score is int
-                           && request.resource.data.score >= 0
-                           && request.resource.data.score <= 9999999
-                           && request.resource.data.id is string
-                           && request.resource.data.id.size() <= 40;
-            }
-          }
-        }
-
-     設定が空のままでもゲームは通常通り遊べます(ランキングだけ無効)。
-============================================================ -->
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
-<script>
-  const FIREBASE_CONFIG = {
-    apiKey: "AIzaSyALCKAWckBrDzVqRKsAQlx6iiGKDL5y2ZM",
-    authDomain: "puzzletd-8e84e.firebaseapp.com",
-    projectId: "puzzletd-8e84e",
-    storageBucket: "puzzletd-8e84e.firebasestorage.app",
-    messagingSenderId: "904854014048",
-    appId: "1:904854014048:web:36e924fc86f5113c285b05"
-  };
-</script>
-
-<script>
-(function(){
-  "use strict";
-
-  /* =========================================================
-     CONFIG
-  ========================================================= */
-  const COLS = 7, ROWS = 14;
-  let CELL = 40; // recomputed responsively
-
-  const canvas = document.getElementById('gameCanvas');
-  const ctx = canvas.getContext('2d');
-  const nextCanvas = document.getElementById('nextCanvas');
-  const nctx = nextCanvas.getContext('2d');
-  const stageEl = document.querySelector('.stage');
-
-  /* =========================================================
-     I18N
-  ========================================================= */
-  const I18N = {
-    ja: {
-      lvLabel:'LV', hpLabel:'拠点 HP', scoreLabel:'SCORE', timeLabel:'TIME', killLabel:'KILL', idLabel:'ID', nextLabel:'NEXT',
-      rotateBtn:'回転',
-      startDesc:'落ちてくるブロックを組んで、拠点を守るタワーへと変えろ。敵は無限に押し寄せる。倒すほどレベルが上がり、タワーは強化される。',
-      startRuleName:'ルール',
-      startRuleDesc:'ブロックを積んでタワー化 → 敵の通るレーンに置いて自動攻撃。横一列を埋めて消すと、そのラインを作った種類のタワーが強化される。回復機(H)を置くと拠点の自然回復が速くなる。拠点HPが0でゲームオーバー。',
-      manualLink:'📖 遊び方を詳しく見る(別タブで開きます)',
-      levelUpDesc:'強化するアップグレードを1つ選択',
-      gameOverTitle:'拠点陥落', gameOverDesc:'防衛線が突破されました。',
-      restartBtn:'もう一度防衛する ▶',
-      infoTitle:'操作 / タワー適性', infoControlsText:'◀▶で移動(長押しでリピート)、⤓で直下(一気に落下)、盤面エリアのタップで回転。キーボード: ←→移動・X/↑回転・Z/Space直下・Pでポーズ。',
-      closeBtn:'閉じる',
-      rankTitle:'🏆 ランキング', rankMyIdLabel:'あなたのID:',
-      rankLoading:'読み込み中...', rankNoDb:'ランキング機能は準備中です(Firebase未設定)。',
-      rankEmpty:'まだ記録がありません。最初の挑戦者になろう!', rankFailed:'読み込みに失敗しました。',
-      rankYou:' (あなた)', rankSubmitting:'送信中...',
-      msgNotBest: best=>`自己ベスト: ${best} (更新ならず)`,
-      msgBestNoDb: score=>`自己ベスト更新: ${score}(ランキング未設定)`,
-      msgBestSent: score=>`自己ベスト更新: ${score} → ランキングに送信しました`,
-      msgBestFail: score=>`自己ベスト更新: ${score}(送信に失敗しました)`,
-      towers: {
-        I:{name:'狙撃機', role:'長射程・高火力'},
-        O:{name:'砲撃機', role:'範囲攻撃'},
-        T:{name:'連射機', role:'高速連射'},
-        S:{name:'氷結機', role:'減速付与'},
-        Z:{name:'重砲機', role:'超高火力'},
-        J:{name:'標準機', role:'バランス型'},
-        L:{name:'強化機', role:'バランス+型'},
-        V:{name:'縦砲機', role:'縦方向に攻撃'},
-        H:{name:'回復機', role:'自然回復速度UP'},
-      },
-      upgrades: {
-        dmg:{name:'攻撃力アップ', desc:'全タワーの攻撃力 +20%'},
-        range:{name:'射程アップ', desc:'全タワーの射程 +1'},
-        speed:{name:'攻撃速度アップ', desc:'全タワーの攻撃間隔 -15%'},
-        hp:{name:'拠点強化', desc:'拠点の最大HP +30(全回復)'},
-        slow:{name:'減速フィールド', desc:'敵の移動速度 -8%(永続)'},
-        xp:{name:'経験値ブースト', desc:'獲得経験値 +15%'},
-        heal:{name:'応急修復', desc:'拠点HPを50回復'},
-        fdrop:{name:'降下加速', desc:'ソフトドロップ速度 +30%'},
-      },
-      adj: ['するどい','いさましい','しずかな','ひかる','つよい','すばやい','ねむい','おおきな','ちいさな','ほがらかな','くろい','しろい','あかい','あおい','きんいろの','でんこうの','こおりの','ほのおの','かぜの','やみの'],
-      ani: ['トラ','ライオン','ペンギン','タカ','キツネ','ウサギ','クマ','イルカ','ドラゴン','ネコ','オオカミ','フクロウ','サメ','ハヤブサ','パンダ','リス','ヘビ','カメ','ワニ','コアラ'],
-    },
-    en: {
-      lvLabel:'LV', hpLabel:'BASE HP', scoreLabel:'SCORE', timeLabel:'TIME', killLabel:'KILL', idLabel:'ID', nextLabel:'NEXT',
-      rotateBtn:'ROTATE',
-      startDesc:'Stack falling blocks into towers to defend your base. Enemies never stop coming. Defeat them to level up and grow stronger.',
-      startRuleName:'Rules',
-      startRuleDesc:'Blocks that land become auto-firing towers. Clear a row and every tower type in it levels up. Medic (H) blocks speed up natural base regen. Base HP hits 0 → game over.',
-      manualLink:'📖 View the full manual (opens in a new tab)',
-      levelUpDesc:'Choose one upgrade',
-      gameOverTitle:'BASE DESTROYED', gameOverDesc:'Your defenses were overrun.',
-      restartBtn:'Defend Again ▶',
-      infoTitle:'Controls / Tower Guide', infoControlsText:'◀▶ move (hold to repeat), ⤓ hard drop, tap the play area to rotate. Keyboard: ←→ move, X/↑ rotate, Z/Space hard drop, P to pause.',
-      closeBtn:'Close',
-      rankTitle:'🏆 Ranking', rankMyIdLabel:'Your ID:',
-      rankLoading:'Loading...', rankNoDb:'Ranking is not set up yet (Firebase not configured).',
-      rankEmpty:'No records yet. Be the first!', rankFailed:'Failed to load.',
-      rankYou:' (you)', rankSubmitting:'Submitting...',
-      msgNotBest: best=>`Best: ${best} (not beaten)`,
-      msgBestNoDb: score=>`New best: ${score} (ranking not set up)`,
-      msgBestSent: score=>`New best: ${score} → submitted to ranking`,
-      msgBestFail: score=>`New best: ${score} (submission failed)`,
-      towers: {
-        I:{name:'Sniper', role:'Long range, high dmg'},
-        O:{name:'Cannon', role:'Splash damage'},
-        T:{name:'Rapid', role:'Fast fire rate'},
-        S:{name:'Frost', role:'Slows enemies'},
-        Z:{name:'Heavy', role:'Very high damage'},
-        J:{name:'Standard', role:'Balanced'},
-        L:{name:'Upgraded', role:'Balanced+'},
-        V:{name:'Column', role:'Fires up & down its column'},
-        H:{name:'Medic', role:'Boosts natural regen'},
-      },
-      upgrades: {
-        dmg:{name:'Damage Up', desc:'+20% damage on all towers'},
-        range:{name:'Range Up', desc:'+1 range on all towers'},
-        speed:{name:'Fire Rate Up', desc:'-15% attack cooldown'},
-        hp:{name:'Base Reinforce', desc:'+30 max base HP (full heal)'},
-        slow:{name:'Slow Field', desc:'-8% enemy speed (permanent)'},
-        xp:{name:'XP Boost', desc:'+15% XP gained'},
-        heal:{name:'Field Repair', desc:'Heal base by 50 HP'},
-        fdrop:{name:'Drop Boost', desc:'+30% soft drop speed'},
-      },
-      adj: ['Swift','Brave','Silent','Shining','Mighty','Rapid','Sleepy','Giant','Tiny','Cheerful','Shadow','Frost','Blazing','Storm','Golden','Iron','Crimson','Azure','Wild','Lucky'],
-      ani: ['Tiger','Lion','Penguin','Hawk','Fox','Rabbit','Bear','Dolphin','Dragon','Cat','Wolf','Owl','Shark','Falcon','Panda','Squirrel','Snake','Turtle','Croc','Koala'],
-    },
-  };
-
-  let LANG = 'ja';
-  function t(key){ return I18N[LANG][key] ?? I18N.ja[key]; }
-
-  function applyLanguage(){
-    document.querySelectorAll('[data-i18n]').forEach(el=>{
-      const key = el.getAttribute('data-i18n');
-      const val = t(key);
-      if(typeof val === 'string') el.textContent = val;
-    });
-    buildLegend();
-  }
-
-  /* ---------------- ranking / player id ---------------- */
-  function genPlayerId(){
-    const ADJ = I18N[LANG].adj, ANI = I18N[LANG].ani;
-    const a = ADJ[Math.floor(Math.random()*ADJ.length)];
-    const n = ANI[Math.floor(Math.random()*ANI.length)];
-    const num = Math.floor(1000+Math.random()*9000);
-    return a+n+num;
-  }
-  function getPlayerId(){
-    let id = localStorage.getItem('bd_player_id');
-    if(!id){ id = genPlayerId(); localStorage.setItem('bd_player_id', id); }
-    return id;
-  }
-  let playerId = getPlayerId();
-  document.getElementById('playerIdText').textContent = playerId;
-  document.getElementById('rerollBtn').addEventListener('click', ()=>{
-    playerId = genPlayerId();
-    localStorage.setItem('bd_player_id', playerId);
-    document.getElementById('playerIdText').textContent = playerId;
-  });
-
-  let db = null;
-  const fbReady = !!FIREBASE_CONFIG.apiKey;
-  if(fbReady){
-    try{
-      firebase.initializeApp(FIREBASE_CONFIG);
-      db = firebase.firestore();
-    }catch(err){ console.warn('Firebase init failed', err); db = null; }
-  }
-
-  function getPersonalBest(){
-    return parseInt(localStorage.getItem('bd_best_score')||'0', 10);
-  }
-  function setPersonalBest(v){
-    localStorage.setItem('bd_best_score', String(v));
-  }
-
-  async function submitScoreIfBest(score, level){
-    const msgEl = document.getElementById('rankSubmitMsg');
-    const best = getPersonalBest();
-    if(score <= best){
-      msgEl.textContent = t('msgNotBest')(best);
-      return;
-    }
-    setPersonalBest(score);
-    if(!db){
-      msgEl.textContent = t('msgBestNoDb')(score);
-      return;
-    }
-    try{
-      await db.collection('scores').doc(playerId).set({
-        id: playerId, score: Math.round(score), level: level, updatedAt: Date.now()
-      });
-      msgEl.textContent = t('msgBestSent')(score);
-    }catch(err){
-      console.warn('score submit failed', err);
-      msgEl.textContent = t('msgBestFail')(score);
-    }
-  }
-
-  async function loadRanking(){
-    const listEl = document.getElementById('rankList');
-    document.getElementById('rankMyId').textContent = playerId;
-    if(!db){
-      listEl.innerHTML = `<div class="upgrade-opt" style="cursor:default;"><div class="u-desc">${t('rankNoDb')}</div></div>`;
-      return;
-    }
-    listEl.innerHTML = `<div class="upgrade-opt" style="cursor:default;"><div class="u-desc">${t('rankLoading')}</div></div>`;
-    try{
-      const snap = await db.collection('scores').orderBy('score','desc').limit(100).get();
-      listEl.innerHTML = '';
-      let rank = 0;
-      snap.forEach(doc=>{
-        rank++;
-        const d = doc.data();
-        const mine = d.id === playerId;
-        const div = document.createElement('div');
-        div.className = 'upgrade-opt';
-        div.style.cssText = 'cursor:default; padding:8px 12px; display:flex; align-items:center; gap:8px;';
-        if(mine) div.style.borderColor = 'var(--cyan)';
-        div.innerHTML = `<span style="width:28px;flex-shrink:0;color:var(--muted);font-family:'Orbitron',sans-serif;font-size:11px;">#${rank}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;${mine?'color:var(--cyan);font-weight:700;':''}">${d.id}${mine?t('rankYou'):''}</span><span style="flex-shrink:0;font-size:12px;color:var(--muted);">${d.score} / Lv.${d.level}</span>`;
-        listEl.appendChild(div);
-      });
-      if(rank===0){ listEl.innerHTML = `<div class="upgrade-opt" style="cursor:default;"><div class="u-desc">${t('rankEmpty')}</div></div>`; }
-    }catch(err){
-      console.warn('rank load failed', err);
-      listEl.innerHTML = `<div class="upgrade-opt" style="cursor:default;"><div class="u-desc">${t('rankFailed')}</div></div>`;
-    }
-  }
-
-  const rankOverlay = document.getElementById('rankOverlay');
-  document.getElementById('rankBtn').addEventListener('click', ()=>{
-    if(S.started && !S.gameOver){ S.paused = true; setBgmDucked(true); }
-    loadRanking();
-    rankOverlay.classList.remove('hidden');
-  });
-  document.getElementById('rankCloseBtn').addEventListener('click', ()=>{
-    rankOverlay.classList.add('hidden');
-    if(S.started && !S.gameOver){ S.paused = false; S.lastTime = 0; setBgmDucked(false); }
-  });
-
-  /* ---------------- audio ---------------- */
-  const bgm = document.getElementById('bgm');
-  bgm.volume = 0.55;
-  let muted = false;
-  const muteBtn = document.getElementById('muteBtn');
-  function setBgmDucked(ducked){
-    bgm.volume = muted ? 0 : (ducked ? 0.18 : 0.55);
-  }
-  muteBtn.addEventListener('click', ()=>{
-    muted = !muted;
-    muteBtn.textContent = muted ? '🔇' : '🔊';
-    setBgmDucked(!(S && S.started && !S.paused && !S.gameOver));
-  });
-
-  function resizeCanvas(){
-    const availW = stageEl.clientWidth - 4;
-    const availH = stageEl.clientHeight - 4;
-    const cellW = Math.floor(availW / COLS);
-    const cellH = Math.floor(availH / ROWS);
-    CELL = Math.max(18, Math.min(cellW, cellH));
-    canvas.width = COLS*CELL;
-    canvas.height = ROWS*CELL;
-  }
-  window.addEventListener('resize', resizeCanvas);
-  window.addEventListener('orientationchange', ()=>setTimeout(resizeCanvas,150));
-
-
-  const TOWER_STATS = {
-    I: {dmg:15, range:5, cooldown:900,  color:'#4dd9ff', splash:false, slow:false},
-    O: {dmg:8,  range:3, cooldown:1000, color:'#ffe14d', splash:true,  slow:false},
-    T: {dmg:4,  range:3, cooldown:320,  color:'#c04dff', splash:false, slow:false},
-    S: {dmg:5,  range:3, cooldown:800,  color:'#4dffb0', splash:false, slow:true},
-    Z: {dmg:22, range:2, cooldown:1450, color:'#ff4d6a', splash:false, slow:false},
-    J: {dmg:8,  range:3, cooldown:700,  color:'#4d7bff', splash:false, slow:false},
-    L: {dmg:10, range:3, cooldown:650,  color:'#ff9d4d', splash:false, slow:false},
-    // 縦砲機: 自分の列を通る敵を、上下の行をまたいで攻撃(range は縦方向の行数)
-    V: {dmg:7,  range:6, cooldown:600,  color:'#ff8ad8', splash:false, slow:false, vertical:true},
-    // 回復機: 攻撃はしない。置いた分だけ拠点の自然回復速度が%で上がる
-    H: {dmg:0,  range:0, cooldown:1e9,  color:'#f2f6ff', splash:false, slow:false, heal:true},
-  };
-
-  /* バランス値(シミュレーションで調整)
-     強化: そのラインを作った種類が +1Lv ごとに 攻撃+8% / 攻撃間隔-5% / 6Lvごとに射程+1
-     回復: 自然回復 0.6HP/秒。回復機1マスにつき +60%(回復機のLvごとに効果×(1+0.1×Lv))
-     enemyRowMargin: 敵は「一番高い積み位置の2行上」から下の行にだけ出現(null で全行) */
-  /* 敵の強さ(経過秒 t で徐々に上がる。序盤はゆるく、後半に向けて急に)
-     HP倍率  = 1 + t/hpDiv + (t/hpQuadDiv)^2
-     速度倍率 = 1 + t/spdDiv   ダメージ倍率 = 1 + t/dmgDiv
-     出現間隔(ms) = max(spawnFloor, spawnStart - t×spawnSlope)
-     fastAt/tankAt: 足の速い敵 / 硬い敵が出始める秒数 */
-  const ENEMY = { spawnStart:2400, spawnSlope:3.2, spawnFloor:450, hpDiv:80, hpQuadDiv:230, spdDiv:300, dmgDiv:300, fastAt:60, tankAt:120 };
-
-  const BALANCE = { regenBase:0.6, healPerCell:0.6, healPerLv:0.1, dmgPerLv:0.08, cdPerLv:0.05, rangeEvery:6, enemyRowMargin:2 };
-
-  const SHAPES = {
-    I: [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],
-    O: [[1,1],[1,1]],
-    T: [[0,1,0],[1,1,1],[0,0,0]],
-    S: [[0,1,1],[1,1,0],[0,0,0]],
-    Z: [[1,1,0],[0,1,1],[0,0,0]],
-    J: [[1,0,0],[1,1,1],[0,0,0]],
-    L: [[0,0,1],[1,1,1],[0,0,0]],
-    V: [[0,1,0],[0,1,0],[0,1,0]],
-    H: [[1,1],[1,0]],
-  };
-
-  /* =========================================================
-     STATE
-  ========================================================= */
-  let S;
-
-  function resetState(){
-    S = {
-      grid: Array.from({length:ROWS},()=>new Array(COLS).fill(null)),
-      current: null,
-      next: null,
-      bag: [],
-      enemies: [],
-      effects: [],
-
-      level: 1, xp: 0, xpToNext: 40,
-      score: 0, kills: 0,
-      baseHp: 100, baseMaxHp: 100,
-
-      typeLv: {I:0,O:0,T:0,S:0,Z:0,J:0,L:0,V:0,H:0},
-      toast: null,
-
-      elapsed: 0,
-      dropTimer: 0,
-      spawnTimer: 0,
-      fastDrop: false,
-
-      paused: true,
-      started: false,
-      gameOver: false,
-      lastTime: 0,
-    };
-  }
-
-  /* =========================================================
-     PIECE / GRID LOGIC
-  ========================================================= */
-  function rotateMatrix(m){
-    const n = m.length;
-    const res = Array.from({length:n},()=>new Array(n).fill(0));
-    for(let i=0;i<n;i++) for(let j=0;j<n;j++) res[j][n-1-i] = m[i][j];
-    return res;
-  }
-
-  function shuffle(arr){
-    for(let i=arr.length-1;i>0;i--){
-      const j = Math.floor(Math.random()*(i+1));
-      [arr[i],arr[j]] = [arr[j],arr[i]];
-    }
-    return arr;
-  }
-
-  function nextTypeFromBag(){
-    if(S.bag.length===0){ S.bag = shuffle(['I','O','T','S','Z','J','L','V','H']); }
-    return S.bag.pop();
-  }
-
-  function makePiece(type){
-    return {
-      type,
-      matrix: JSON.parse(JSON.stringify(SHAPES[type])),
-      color: TOWER_STATS[type].color,
-      row: 0,
-      col: Math.floor((COLS - SHAPES[type].length)/2),
-    };
-  }
-
-  function isValidPosition(matrix, row, col){
-    for(let i=0;i<matrix.length;i++){
-      for(let j=0;j<matrix[i].length;j++){
-        if(!matrix[i][j]) continue;
-        const gr = row+i, gc = col+j;
-        if(gc<0 || gc>=COLS || gr>=ROWS) return false;
-        if(gr>=0 && S.grid[gr][gc]) return false;
-      }
-    }
-    return true;
-  }
-
-  function spawnNextPiece(){
-    S.current = S.next || makePiece(nextTypeFromBag());
-    S.next = makePiece(nextTypeFromBag());
-    S.current.row = 0;
-    S.current.col = Math.floor((COLS - S.current.matrix.length)/2);
-    drawNextPreview();
-    if(!isValidPosition(S.current.matrix, S.current.row, S.current.col)){
-      triggerGameOver();
-    }
-  }
-
-  function tryMove(dx){
-    if(!S.current || S.paused) return;
-    if(isValidPosition(S.current.matrix, S.current.row, S.current.col+dx)){
-      S.current.col += dx;
-    }
-  }
-
-  function tryRotate(dir){
-    if(!S.current || S.paused) return;
-    let rotated = rotateMatrix(S.current.matrix);
-    if(dir === -1){ rotated = rotateMatrix(rotateMatrix(rotated)); } // 左回転 = 右回転×3
-    const kicks = [0,-1,1,-2,2];
-    for(const k of kicks){
-      if(isValidPosition(rotated, S.current.row, S.current.col+k)){
-        S.current.matrix = rotated;
-        S.current.col += k;
-        return;
-      }
-    }
-  }
-
-  function ghostRow(){
-    let r = S.current.row;
-    while(isValidPosition(S.current.matrix, r+1, S.current.col)) r++;
-    return r;
-  }
-
-  function stepDown(){
-    if(!S.current) return;
-    if(isValidPosition(S.current.matrix, S.current.row+1, S.current.col)){
-      S.current.row++;
-    } else {
-      lockPiece();
-    }
-  }
-
-  function hardDrop(){
-    if(!S.current || S.paused) return;
-    S.current.row = ghostRow();
-    lockPiece();
-  }
-
-  function lockPiece(){
-    const p = S.current;
-    for(let i=0;i<p.matrix.length;i++){
-      for(let j=0;j<p.matrix[i].length;j++){
-        if(!p.matrix[i][j]) continue;
-        const gr = p.row+i, gc = p.col+j;
-        if(gr>=0 && gr<ROWS) S.grid[gr][gc] = {type:p.type, lastAttack:-999};
-      }
-    }
-    clearLines();
-    S.current = null;
-    if(!S.gameOver) spawnNextPiece();
-  }
-
-  function clearLines(){
-    const rowsToClear = [];
-    for(let r=0;r<ROWS;r++){
-      if(S.grid[r].every(c=>c!==null)) rowsToClear.push(r);
-    }
-    if(rowsToClear.length===0) return;
-    // そのラインを構成していた種類が強化される(1ラインにつき、含まれる種類ごとに+1Lv)
-    const upTypes = [];
-    for(const r of rowsToClear){
-      const seen = new Set();
-      for(const cell of S.grid[r]) seen.add(cell.type);
-      seen.forEach(ty=>{ S.typeLv[ty]++; if(!upTypes.includes(ty)) upTypes.push(ty); });
-    }
-    S.toast = { text: upTypes.map(ty=>ty+' Lv'+S.typeLv[ty]).join('  '), until: S.elapsed + 1.8 };
-    const remaining = S.grid.filter((row,idx)=>!rowsToClear.includes(idx));
-    const cleared = rowsToClear.length;
-    const freshRows = Array.from({length:cleared},()=>new Array(COLS).fill(null));
-    S.grid = freshRows.concat(remaining);
-    addXP(cleared*25);
-    addScore(cleared*150);
-    flashScreen('rgba(77,217,255,.35)');
-  }
-
-  /* =========================================================
-     ENEMIES
-  ========================================================= */
-  function spawnEnemy(){
-    const t = S.elapsed;
-    const diff = 1 + t/ENEMY.hpDiv + Math.pow(t/ENEMY.hpQuadDiv, 2);
-    const speedDiff = 1 + t/ENEMY.spdDiv;
-    const dmgMul = 1 + t/ENEMY.dmgDiv;
-    let row = Math.floor(Math.random()*ROWS);
-    if(BALANCE.enemyRowMargin !== null){
-      let top = ROWS;
-      for(let r=0;r<ROWS;r++){ if(S.grid[r].some(c=>c!==null)){ top=r; break; } }
-      const lo = Math.max(0, top - BALANCE.enemyRowMargin);
-      row = lo + Math.floor(Math.random()*(ROWS-lo));
-    }
-    const roll = Math.random();
-
-    let hpBase=16, speedBase=0.8, dmgBase=6, color='#ff6a6a';
-    if(t>ENEMY.tankAt && roll<0.14){ hpBase=42; speedBase=0.48; dmgBase=14; color='#c04dff'; }
-    else if(t>ENEMY.fastAt && roll<0.32){ hpBase=9; speedBase=1.6; dmgBase=4; color='#ffe14d'; }
-
-    S.enemies.push({
-      row,
-      x: COLS + Math.random()*1.5,
-      hp: Math.round(hpBase*diff),
-      maxHp: Math.round(hpBase*diff),
-      baseSpeed: speedBase*speedDiff,
-      dmg: Math.round(dmgBase*dmgMul),
-      xp: Math.round(6*diff),
-      color,
-      slowUntil: 0,
-    });
-  }
-
-  function updateEnemies(dt){
-    for(const e of S.enemies){
-      const slowed = e.slowUntil > S.elapsed;
-      const speed = e.baseSpeed * (slowed?0.5:1);
-      e.x -= speed*dt;
-      if(e.x<=0){
-        S.baseHp = Math.max(0, S.baseHp - e.dmg);
-        e.hp = 0;
-        flashScreen('rgba(255,77,106,.5)');
-      }
-    }
-  }
-
-  function updateTowers(){
-    for(let r=0;r<ROWS;r++){
-      for(let c=0;c<COLS;c++){
-        const cell = S.grid[r][c];
-        if(!cell) continue;
-        const stats = TOWER_STATS[cell.type];
-        if(stats.heal) continue;
-        const lv = S.typeLv[cell.type];
-        const cooldown = stats.cooldown/(1+BALANCE.cdPerLv*lv)/1000;
-        if(S.elapsed - cell.lastAttack < cooldown) continue;
-
-        const range = stats.range + Math.floor(lv/BALANCE.rangeEvery);
-        let target=null, bestX=Infinity;
-        if(stats.vertical){
-          // 縦方向: 自分の列(±0.9マス)を通る敵を、range行以内なら行をまたいで狙う
-          for(const e of S.enemies){
-            if(e.hp<=0) continue;
-            if(Math.abs(e.x-(c+0.5)) > 0.9) continue;
-            if(Math.abs(e.row-r) > range) continue;
-            if(e.x < bestX){ bestX=e.x; target=e; }
-          }
-        } else {
-          for(const e of S.enemies){
-            if(e.hp<=0 || e.row!==r) continue;
-            if(Math.abs(e.x-c) > range) continue;
-            if(e.x < bestX){ bestX=e.x; target=e; }
-          }
-        }
-        if(!target) continue;
-
-        cell.lastAttack = S.elapsed;
-        const dmg = stats.dmg*(1+BALANCE.dmgPerLv*lv);
-        target.hp -= dmg;
-        addEffect(c, r, target.x, target.row, stats.color);
-
-        if(stats.splash){
-          for(const e2 of S.enemies){
-            if(e2===target || e2.hp<=0) continue;
-            if(Math.abs(e2.row-r)===1 && Math.abs(e2.x-c)<=range){
-              e2.hp -= dmg*0.5;
-            }
-          }
-        }
-        if(stats.slow) target.slowUntil = S.elapsed + 1.2;
-
-        if(target.hp<=0) onEnemyKilled(target);
-      }
-    }
-  }
-
-  function onEnemyKilled(e){
-    addXP(e.xp);
-    addScore(e.xp*3);
-    S.kills++;
-    S.effects.push({type:'boom', x:e.x*CELL, y:(e.row+0.5)*CELL, t:S.elapsed, color:e.color});
-  }
-
-  function addEffect(col,row,ex,erow,color){
-    S.effects.push({
-      type:'laser',
-      x1:(col+0.5)*CELL, y1:(row+0.5)*CELL,
-      x2: ex*CELL, y2:(erow+0.5)*CELL,
-      t: S.elapsed, color
-    });
-  }
-
-  function cleanupEffects(){
-    S.effects = S.effects.filter(e => S.elapsed - e.t < (e.type==='boom'?0.35:0.15));
-  }
-
-  let flashEl = document.getElementById('flashFx');
-  let flashTimer=null;
-  function flashScreen(color){
-    flashEl.style.boxShadow = `inset 0 0 40px 8px ${color}`;
-    clearTimeout(flashTimer);
-    flashTimer = setTimeout(()=>{ flashEl.style.boxShadow='inset 0 0 0 0 rgba(0,0,0,0)'; }, 140);
-  }
-
-  /* =========================================================
-     PROGRESSION
-  ========================================================= */
-  function addScore(n){ S.score += Math.round(n); }
-
-  function addXP(n){
-    S.xp += n;
-    while(S.xp >= S.xpToNext){
-      S.xp -= S.xpToNext;
-      S.level++;
-      S.xpToNext = Math.floor(40 + S.level*22);
-    }
-  }
-
-  const levelUpOverlay = document.getElementById('levelUpOverlay');
-  /* =========================================================
-     GAME OVER / START / RESTART
-  ========================================================= */
-  const startOverlay = document.getElementById('startOverlay');
-  const gameOverOverlay = document.getElementById('gameOverOverlay');
-  const infoOverlay = document.getElementById('infoOverlay');
-
-  function triggerGameOver(){
-    if(S.gameOver) return;
-    S.gameOver = true;
-    S.paused = true;
-    bgm.pause();
-    document.getElementById('finalScore').textContent = S.score;
-    document.getElementById('finalLevel').textContent = S.level;
-    document.getElementById('finalTime').textContent = formatTime(S.elapsed);
-    document.getElementById('rankSubmitMsg').textContent = t('rankSubmitting');
-    submitScoreIfBest(S.score, S.level);
-    gameOverOverlay.classList.remove('hidden');
-  }
-
-  function startGame(lang){
-    if(lang){ LANG = lang; localStorage.setItem('bd_lang', lang); applyLanguage(); }
-    resetState();
-    resizeCanvas();
-    S.started = true;
-    S.paused = false;
-    spawnNextPiece();
-    showRotHint();
-    startOverlay.classList.add('hidden');
-    gameOverOverlay.classList.add('hidden');
-    levelUpOverlay.classList.add('hidden');
-    buildLegend();
-    updateHUD();
-    S.lastTime = 0;
-    bgm.currentTime = 0;
-    bgm.play().catch(()=>{});
-    setBgmDucked(false);
-    requestAnimationFrame(loop);
-  }
-
-  document.getElementById('startBtnJa').onclick = ()=>startGame('ja');
-  document.getElementById('startBtnEn').onclick = ()=>startGame('en');
-  document.getElementById('restartBtn').onclick = ()=>startGame();
-  document.getElementById('infoBtn').onclick = ()=>{
-    buildLegend(); infoOverlay.classList.remove('hidden');
-    if(S.started && !S.gameOver){ S.paused = true; setBgmDucked(true); }
-  };
-  document.getElementById('infoCloseBtn').onclick = ()=>{
-    infoOverlay.classList.add('hidden');
-    if(S.started && !S.gameOver){ S.paused=false; S.lastTime=0; setBgmDucked(false); }
-  };
-  document.getElementById('pauseBtn').onclick = ()=>{
-    if(!S.started || S.gameOver) return;
-    S.paused = !S.paused;
-    if(!S.paused) S.lastTime = 0;
-    setBgmDucked(S.paused);
-  };
-
-  /* =========================================================
-     INPUT
-  ========================================================= */
-  // キーボード: ←→移動 / ↓ソフトドロップ / X・↑回転 / Z・Space直下 / Pポーズ
-  const KEYMAP = { ArrowLeft:'left', ArrowRight:'right', ArrowDown:'down' };
-  window.addEventListener('keydown', e=>{
-    if(!S.started || S.gameOver) return;
-    if(KEYMAP[e.code]){ if(!e.repeat) setPad(KEYMAP[e.code], true); e.preventDefault(); return; }
-    if(e.repeat) return;
-    if(e.code==='KeyX' || e.code==='ArrowUp'){ pressAction('a'); e.preventDefault(); }
-    else if(e.code==='KeyZ'){ pressAction('b'); e.preventDefault(); }
-    else if(e.code==='KeyP'){ pressAction('start'); e.preventDefault(); }
-    else if(e.code==='Space'){ hardDrop(); e.preventDefault(); }
-  });
-  window.addEventListener('keyup', e=>{
-    if(KEYMAP[e.code]) setPad(KEYMAP[e.code], false);
-  });
-
-  /* ---------- Pad ----------
-     [◀][▶] 左右移動(長押しでオートリピート)  [⤓] 直下  [⟳] 右回転
-     キーボード: ←→ 移動 / X・↑ 回転 / Z・Space 直下 / P ポーズ
-  ------------------------------------------------ */
-  const DAS_DELAY = 170, DAS_RATE = 55; // ms
-  const padEl = document.getElementById('famipad');
-  const padEls = {};
-  padEl.querySelectorAll('.pbtn').forEach(el=>{ if(!el.dataset.dup) padEls[el.dataset.key] = el; });
-  const padState = { left:false, right:false, down:false };
-  let dasTimer = null, dasDir = 0;
-
-  function buzz(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms||8); }catch(e){} }
-
-  function stopDAS(){
-    if(dasTimer){ clearTimeout(dasTimer); dasTimer = null; }
-    dasDir = 0;
-  }
-  function startDAS(dir){
-    stopDAS();
-    dasDir = dir;
-    tryMove(dir);
-    dasTimer = setTimeout(function rep(){
-      if(dasDir !== dir) return;
-      tryMove(dir);
-      dasTimer = setTimeout(rep, DAS_RATE);
-    }, DAS_DELAY);
-  }
-
-  function setPad(key, on){
-    if(padState[key] === on) return;
-    padState[key] = on;
-    if(padEls[key]) padEls[key].classList.toggle('on', on);
-    if(on) buzz(8);
-    if(key==='left' || key==='right'){
-      if(on) startDAS(key==='left' ? -1 : 1);
-      else if((key==='left' && dasDir===-1) || (key==='right' && dasDir===1)){
-        stopDAS();
-        // 反対側がまだ押されていればそちらに切り替え
-        if(padState.left) startDAS(-1); else if(padState.right) startDAS(1);
-      }
-    } else if(key==='down'){
-      S.fastDrop = on; // キーボードの↓のみ
-    }
-  }
-  function releaseAll(){
-    ['left','right','down'].forEach(k=>setPad(k,false));
-  }
-
-  function pressAction(key){
-    if(!S.started || S.gameOver) return;
-    if(key==='a'){ tryRotate(1); }
-    else if(key==='b'){ hardDrop(); }
-    else if(key==='start'){ document.getElementById('pauseBtn').click(); }
-  }
-
-  // ボタンごとに独立して反応(マルチタッチ可)
-  padEl.querySelectorAll('.pbtn').forEach(el=>{
-    const key = el.dataset.key;
-    const isMove = (key==='left' || key==='right');
-    el.addEventListener('pointerdown', ev=>{
-      ev.preventDefault();
-      try{ el.setPointerCapture(ev.pointerId); }catch(e){}
-      if(isMove){ setPad(key, true); }
-      else { el.classList.add('on'); buzz(10); pressAction(key); }
-    });
-    const end = ()=>{
-      if(isMove) setPad(key, false);
-      else el.classList.remove('on');
-    };
-    el.addEventListener('pointerup', end);
-    el.addEventListener('pointercancel', end);
-    el.addEventListener('lostpointercapture', end);
-  });
-
-  // ---- 盤面エリアのタップ = 回転(ボタン類・オーバーレイは対象外) ----
-  document.querySelector('.stage').addEventListener('pointerdown', ev=>{
-    if(ev.target.closest('.overlay')) return;
-    ev.preventDefault();
-    pressAction('a');
-  });
-  const rotHint = document.getElementById('rotHint');
-  function showRotHint(){
-    rotHint.textContent = (LANG==='en') ? 'Tap here to rotate' : 'ここをタップで回転';
-    rotHint.classList.add('show');
-    setTimeout(()=>rotHint.classList.remove('show'), 4500);
-  }
-  padEl.addEventListener('contextmenu', e=>e.preventDefault());
-  // 長押しでの文字選択・拡大鏡・コールアウトを防止(iOS Safari対策)
-  padEl.addEventListener('touchstart', e=>e.preventDefault(), {passive:false});
-  padEl.addEventListener('touchmove', e=>e.preventDefault(), {passive:false});
-  document.addEventListener('selectstart', e=>e.preventDefault());
-  document.addEventListener('contextmenu', e=>e.preventDefault());
-  window.addEventListener('blur', releaseAll);
-
-  // block iOS gesture zoom / double-tap zoom on controls
-  document.addEventListener('gesturestart', e=>e.preventDefault());
-  document.addEventListener('touchmove', e=>{ if(e.scale && e.scale!==1) e.preventDefault(); }, {passive:false});
-
-  /* =========================================================
-     UPDATE LOOP
-  ========================================================= */
-  function update(dt){
-    S.elapsed += dt;
-
-    S.dropTimer += dt*1000;
-    const baseInterval = Math.max(220, 800 - S.level*10);
-    const effInterval = S.fastDrop ? baseInterval/6 : baseInterval;
-    if(S.dropTimer >= effInterval){
-      S.dropTimer = 0;
-      stepDown();
-    }
-
-    S.spawnTimer += dt*1000;
-    const spawnInterval = Math.max(ENEMY.spawnFloor, ENEMY.spawnStart - S.elapsed*ENEMY.spawnSlope);
-    if(S.spawnTimer >= spawnInterval){
-      S.spawnTimer = 0;
-      spawnEnemy();
-    }
-
-    updateEnemies(dt);
-    updateTowers();
-    S.enemies = S.enemies.filter(e=>e.hp>0);
-    cleanupEffects();
-
-    if(S.baseHp<=0){ triggerGameOver(); return; }
-    if(S.baseHp < S.baseMaxHp){
-      S.baseHp = Math.min(S.baseMaxHp, S.baseHp + regenPerSec()*dt);
-    }
-  }
-
-  // 自然回復(HP/秒): 基準 × (1 + 回復機の数 × 1マスあたりの上昇率)
-  function regenPerSec(){
-    let hc = 0;
-    for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
-      const cell = S.grid[r][c];
-      if(cell && cell.type==='H') hc++;
-    }
-    const perCell = BALANCE.healPerCell * (1 + BALANCE.healPerLv*S.typeLv.H);
-    return BALANCE.regenBase * (1 + hc*perCell);
-  }
-
-  /* =========================================================
-     RENDER
-  ========================================================= */
-  function drawGrid(){
-    ctx.clearRect(0,0,canvas.width,canvas.height);
-    ctx.fillStyle = '#060911';
-    ctx.fillRect(0,0,canvas.width,canvas.height);
-
-    ctx.strokeStyle = 'rgba(77,217,255,.06)';
-    ctx.lineWidth = 1;
-    for(let c=0;c<=COLS;c++){
-      ctx.beginPath(); ctx.moveTo(c*CELL,0); ctx.lineTo(c*CELL,canvas.height); ctx.stroke();
-    }
-    for(let r=0;r<=ROWS;r++){
-      ctx.beginPath(); ctx.moveTo(0,r*CELL); ctx.lineTo(canvas.width,r*CELL); ctx.stroke();
-    }
-
-    const hpFrac = S.baseHp/S.baseMaxHp;
-    const grad = ctx.createLinearGradient(0,0,0,canvas.height);
-    grad.addColorStop(0, hpFrac>0.3 ? '#4dffb0' : '#ff4d6a');
-    grad.addColorStop(1, hpFrac>0.3 ? '#1c8f66' : '#7a1c2c');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0,0,Math.max(4,CELL*0.14),canvas.height);
-  }
-
-  function drawTowers(){
-    for(let r=0;r<ROWS;r++){
-      for(let c=0;c<COLS;c++){
-        const cell = S.grid[r][c];
-        if(!cell) continue;
-        const stats = TOWER_STATS[cell.type];
-        const hot = (S.elapsed - cell.lastAttack) < 0.12;
-        const x=c*CELL, y=r*CELL;
-        ctx.fillStyle = stats.color;
-        ctx.globalAlpha = hot ? 1 : 0.82;
-        roundRect(x+2,y+2,CELL-4,CELL-4,5);
-        ctx.fill();
-        ctx.globalAlpha = 1;
-        ctx.strokeStyle = 'rgba(0,0,0,.35)';
-        ctx.lineWidth=1.5;
-        roundRect(x+2,y+2,CELL-4,CELL-4,5);
-        ctx.stroke();
-        ctx.fillStyle = 'rgba(0,0,0,.55)';
-        ctx.font = Math.max(9,CELL*0.28)+'px Orbitron';
-        ctx.textAlign='center'; ctx.textBaseline='middle';
-        ctx.fillText(cell.type, x+CELL/2, y+CELL/2+1);
-        const tlv = S.typeLv[cell.type];
-        if(tlv>0){
-          ctx.font = 'bold '+Math.max(8,CELL*0.22)+'px Orbitron';
-          ctx.textAlign='right'; ctx.textBaseline='top';
-          ctx.fillStyle = 'rgba(0,0,0,.75)';
-          ctx.fillText(tlv, x+CELL-5, y+4);
-        }
-      }
-    }
-  }
-
-  function drawPiece(){
-    if(!S.current) return;
-    const p = S.current;
-
-    const gr = ghostRow();
-    ctx.globalAlpha = 0.18;
-    ctx.fillStyle = p.color;
-    for(let i=0;i<p.matrix.length;i++){
-      for(let j=0;j<p.matrix[i].length;j++){
-        if(!p.matrix[i][j]) continue;
-        const x=(p.col+j)*CELL, y=(gr+i)*CELL;
-        roundRect(x+2,y+2,CELL-4,CELL-4,5); ctx.fill();
-      }
-    }
-    ctx.globalAlpha = 1;
-
-    for(let i=0;i<p.matrix.length;i++){
-      for(let j=0;j<p.matrix[i].length;j++){
-        if(!p.matrix[i][j]) continue;
-        const x=(p.col+j)*CELL, y=(p.row+i)*CELL;
-        if(y < -CELL) continue;
-        ctx.fillStyle = p.color;
-        roundRect(x+2,y+2,CELL-4,CELL-4,5); ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,.5)';
-        ctx.lineWidth=1.5;
-        roundRect(x+2,y+2,CELL-4,CELL-4,5); ctx.stroke();
-      }
-    }
-  }
-
-  function drawEnemies(){
-    for(const e of S.enemies){
-      const px = e.x*CELL, py = (e.row+0.5)*CELL;
-      if(px < -20) continue;
-      const r = CELL*0.32;
-      ctx.beginPath();
-      ctx.arc(px,py,r,0,Math.PI*2);
-      ctx.fillStyle = e.color;
-      ctx.shadowColor = e.color;
-      ctx.shadowBlur = e.slowUntil>S.elapsed ? 14 : 6;
-      ctx.fill();
-      ctx.shadowBlur = 0;
-      if(e.slowUntil>S.elapsed){
-        ctx.strokeStyle='rgba(77,255,176,.9)'; ctx.lineWidth=2;
-        ctx.beginPath(); ctx.arc(px,py,r+3,0,Math.PI*2); ctx.stroke();
-      }
-      const w = CELL*0.7;
-      const frac = Math.max(0,e.hp/e.maxHp);
-      ctx.fillStyle='rgba(0,0,0,.5)';
-      ctx.fillRect(px-w/2, py-r-9, w, 4);
-      ctx.fillStyle = frac>0.4 ? '#4dffb0' : '#ff4d6a';
-      ctx.fillRect(px-w/2, py-r-9, w*frac, 4);
-    }
-  }
-
-  function drawEffects(){
-    for(const e of S.effects){
-      const age = S.elapsed - e.t;
-      if(e.type==='laser'){
-        const alpha = Math.max(0, 1 - age/0.15);
-        ctx.strokeStyle = e.color;
-        ctx.globalAlpha = alpha*0.9;
-        ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.moveTo(e.x1,e.y1); ctx.lineTo(e.x2,e.y2); ctx.stroke();
-        ctx.globalAlpha = 1;
-      } else if(e.type==='boom'){
-        const alpha = Math.max(0, 1 - age/0.35);
-        const rad = 4 + age*60;
-        ctx.strokeStyle = e.color;
-        ctx.globalAlpha = alpha*0.8;
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(e.x,e.y,rad,0,Math.PI*2); ctx.stroke();
-        ctx.globalAlpha = 1;
-      }
-    }
-  }
-
-  function roundRect(x,y,w,h,r){
-    ctx.beginPath();
-    ctx.moveTo(x+r,y);
-    ctx.arcTo(x+w,y,x+w,y+h,r);
-    ctx.arcTo(x+w,y+h,x,y+h,r);
-    ctx.arcTo(x,y+h,x,y,r);
-    ctx.arcTo(x,y,x+w,y,r);
-    ctx.closePath();
-  }
-
-  function render(){
-    drawGrid();
-    drawTowers();
-    drawEffects();
-    drawEnemies();
-    drawPiece();
-
-    // 強化の通知(ライン消去時)
-    if(S.toast && S.elapsed < S.toast.until){
-      const a = Math.min(1, (S.toast.until - S.elapsed)/0.5);
-      ctx.globalAlpha = a;
-      ctx.font = 'bold '+Math.max(11,CELL*0.34)+'px Orbitron';
-      const w = ctx.measureText(S.toast.text).width + 20, h = Math.max(22,CELL*0.7);
-      ctx.fillStyle = 'rgba(6,9,17,.85)';
-      roundRect(canvas.width/2-w/2, 6, w, h, 6); ctx.fill();
-      ctx.fillStyle = '#4dffb0';
-      ctx.textAlign='center'; ctx.textBaseline='middle';
-      ctx.fillText(S.toast.text, canvas.width/2, 6+h/2+1);
-      ctx.globalAlpha = 1;
-    }
-
-    if(S.paused && S.started && !S.gameOver && levelUpOverlay.classList.contains('hidden') && infoOverlay.classList.contains('hidden') && rankOverlay.classList.contains('hidden')){
-      ctx.fillStyle='rgba(6,9,17,.7)';
-      ctx.fillRect(0,0,canvas.width,canvas.height);
-      ctx.fillStyle='#4dd9ff';
-      ctx.font='bold '+Math.max(16,CELL*0.5)+'px Orbitron';
-      ctx.textAlign='center'; ctx.textBaseline='middle';
-      ctx.fillText('PAUSED', canvas.width/2, canvas.height/2);
-    }
-  }
-
-  function drawNextPreview(){
-    const size = 40;
-    nctx.clearRect(0,0,size,size);
-    nctx.fillStyle='#060911';
-    nctx.fillRect(0,0,size,size);
-    if(!S.next) return;
-    const m = S.next.matrix;
-    const n = m.length;
-    const cs = 32/n;
-    const offX = (size-cs*n)/2, offY = (size-cs*n)/2;
-    for(let i=0;i<n;i++){
-      for(let j=0;j<n;j++){
-        if(!m[i][j]) continue;
-        nctx.fillStyle = S.next.color;
-        nctx.fillRect(offX+j*cs+1, offY+i*cs+1, cs-2, cs-2);
-      }
-    }
-  }
-
-  /* =========================================================
-     HUD
-  ========================================================= */
-  function formatTime(t){
-    const m = Math.floor(t/60), s = Math.floor(t%60);
-    return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
-  }
-
-  let hudTimer = 0;
-  function updateHUD(){
-    document.getElementById('levelNum').textContent = S.level;
-    document.getElementById('scoreNum').textContent = S.score;
-    document.getElementById('xpFill').style.width = Math.min(100,(S.xp/S.xpToNext*100))+'%';
-    document.getElementById('hpFill').style.width = Math.max(0,(S.baseHp/S.baseMaxHp*100))+'%';
-    document.getElementById('hpText').textContent = `${Math.max(0,Math.round(S.baseHp))}/${S.baseMaxHp}`;
-    document.getElementById('regenText').textContent = `+${regenPerSec().toFixed(1)}/s`;
-    document.getElementById('timeNum').textContent = formatTime(S.elapsed);
-    document.getElementById('killNum').textContent = S.kills;
-  }
-
-  function buildLegend(){
-    const box = document.getElementById('legendBox');
-    box.innerHTML='';
-    Object.entries(TOWER_STATS).forEach(([type,stats])=>{
-      const info = t('towers')[type];
-      const div = document.createElement('div');
-      div.className='legend-item';
-      div.innerHTML = `<div class="swatch" style="background:${stats.color}"></div><span style="color:var(--text)"><b>${type}</b>${info.name}</span><span class="role">${info.role}${S.typeLv[type]>0 ? ' / Lv.'+S.typeLv[type] : ''}</span>`;
-      box.appendChild(div);
-    });
-  }
-
-  /* =========================================================
-     MAIN LOOP
-  ========================================================= */
-  function loop(ts){
-    requestAnimationFrame(loop);
-    if(!S.started) return;
-    if(!S.lastTime) S.lastTime = ts;
-    let dt = (ts - S.lastTime)/1000;
-    S.lastTime = ts;
-    if(dt>0.05) dt=0.05;
-
-    if(!S.paused && !S.gameOver){
-      update(dt);
-    }
-    render();
-
-    hudTimer += dt;
-    if(hudTimer > 0.1){ hudTimer=0; updateHUD(); }
-  }
-
-  /* init */
-  resetState();
-  resizeCanvas();
-  buildLegend();
-  drawGrid();
-  requestAnimationFrame(loop);
-
-})();
-</script>
 </body>
 </html>
