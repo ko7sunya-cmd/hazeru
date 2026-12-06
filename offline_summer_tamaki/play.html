@@ -1,0 +1,4577 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>オフラインサマー｜遊ぶ</title>
+<meta name="robots" content="noindex,follow">
+<meta name="description" content="オフラインサマー ―夜宮環と、圏外の夏―(ゲーム本体)。作品の紹介は index.html をご覧ください。">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-16H70SRKMV"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-16H70SRKMV');
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%23060a08'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%23d9f27a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Shippori+Mincho:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --glow: #d9f27a;
+    --glow-core: #f4ffcf;
+    --ink: #eef4ff;
+    --muted: #9fb0c4;
+    --panel-bg: rgba(8, 14, 22, .72);
+    --panel-line: rgba(217, 242, 122, .28);
+    --accent: #ff8fa3;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  .hidden{ opacity:0 !important; pointer-events:none !important; }
+  html, body{
+    margin:0; height:100%;
+    background:#05070a;
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    color:var(--ink);
+    overflow:hidden;
+  }
+
+  /* ============ 共通ヘッダー ============ */
+  .topbar{
+    position:fixed; top:0; left:0; right:0; z-index:40;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:12px 16px calc(10px + env(safe-area-inset-top,0px));
+    padding-top:calc(12px + env(safe-area-inset-top,0px));
+    background:linear-gradient(to bottom, rgba(2,5,10,.85), transparent);
+    pointer-events:none;
+    transition:opacity .5s ease;
+  }
+  .topbar .title{ margin-left:46px;
+    font-family:'Shippori Mincho', serif;
+    font-weight:600;
+    font-size:15px;
+    letter-spacing:.06em;
+    color:var(--ink);
+    text-shadow:0 1px 6px rgba(0,0,0,.6);
+  }
+  .topbar .day{
+    font-size:11px;
+    letter-spacing:.04em;
+    color:var(--glow);
+    background:var(--panel-bg);
+    border:1px solid var(--panel-line);
+    padding:5px 10px;
+    border-radius:20px;
+    pointer-events:auto;
+  }
+  .topbar .title{ white-space:nowrap; }
+  .topbar .day{ max-width:62vw; text-align:center; line-height:1.4; }
+  .topbar-right{ min-width:0;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+    gap:5px;
+  }
+  .stamina{
+    font-size:10px;
+    letter-spacing:.06em;
+    color:var(--muted);
+    background:var(--panel-bg);
+    border:1px solid var(--panel-line);
+    padding:4px 10px;
+    border-radius:20px;
+    pointer-events:auto;
+    transition:opacity .3s ease;
+  }
+  .stamina .dot{ letter-spacing:.12em; color:var(--glow); }
+  .back-to-select{
+    position:fixed;
+    top:calc(56px + env(safe-area-inset-top,0px));
+    left:16px;
+    z-index:41;
+    background:var(--panel-bg);
+    border:1px solid var(--panel-line);
+    color:var(--muted);
+    font-family:inherit;
+    font-size:11px;
+    letter-spacing:.03em;
+    padding:6px 12px;
+    border-radius:20px;
+    cursor:pointer;
+    transition:opacity .3s ease;
+  }
+
+  /* ============ マップ画面 ============ */
+  #mapScreen{
+    position:fixed; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    background:#05070a;
+    transition:opacity .5s ease;
+  }
+  .map-frame{
+    position:relative;
+    width:min(700px, 100vw - 12px, calc((100vh - 108px) * 1189 / 1323));
+    aspect-ratio:1189/1323;
+    margin:0 auto;
+  }
+  .map-frame img.map-img{
+    width:100%; height:100%;
+    object-fit:contain;
+    display:block;
+    -webkit-user-drag:none;
+    user-select:none;
+  }
+  .map-viewport{
+    position:relative;
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    touch-action: pan-x pan-y;
+  }
+
+  .hotspot{
+    position:absolute;
+    width:52px; height:52px;
+    transform:translate(-50%,-50%);
+    border-radius:50%;
+    cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .hotspot .ring{
+    position:absolute;
+    inset:6px;
+    border-radius:50%;
+    border:2px solid rgba(255,255,255,.75);
+    box-shadow:0 0 10px rgba(255,255,255,.4);
+    animation:pulse 2.2s ease-in-out infinite;
+    mix-blend-mode:screen;
+  }
+  .hotspot .dot{
+    width:9px; height:9px;
+    border-radius:50%;
+    background:var(--accent);
+    box-shadow:0 0 8px var(--accent);
+    opacity:.85;
+  }
+  /* 「訪れた場所」は内部データ（会話の出し分け用）としては残すが、
+     何度も通い続けるフリーシナリオなので、見た目上は常に選べる場所として
+     動き続けさせる。チェック済み表示・アニメーション停止はしない。 */
+  @keyframes pulse{
+    0%,100%{ transform:scale(1); opacity:.9; }
+    50%{ transform:scale(1.28); opacity:.35; }
+  }
+
+  .hotspot .label{
+    position:absolute;
+    top:calc(100% - 4px);
+    left:50%; transform:translateX(-50%);
+    white-space:nowrap;
+    background:rgba(5,10,12,.72);
+    border:1px solid rgba(217,242,122,.35);
+    padding:1px 7px;
+    border-radius:10px;
+    font-size:10.5px;
+    letter-spacing:.03em;
+    color:#fff;
+    pointer-events:none;
+  }
+  .map-oob{
+    position:absolute; transform:translate(-50%,-50%);
+    top:90%; left:50.5%;
+    font-size:10.5px; letter-spacing:.12em; color:#ffb3b3;
+    background:rgba(40,0,0,.6); border:1px solid rgba(255,120,120,.5);
+    padding:1px 8px; border-radius:10px; pointer-events:none; white-space:nowrap;
+  }
+
+  .map-footer{
+    position:fixed; left:0; right:0; bottom:0; z-index:40;
+    padding:8px 16px calc(12px + env(safe-area-inset-bottom,0px));
+    text-align:center;
+    background:linear-gradient(to top, rgba(2,5,10,.9) 30%, transparent);
+    font-size:11px;
+    color:var(--muted);
+    letter-spacing:.04em;
+    transition:opacity .5s ease;
+  }
+  .map-footer b{ color:var(--glow); }
+  .map-monologue{
+    display:flex; align-items:center; gap:9px;
+    max-width:420px;
+    margin:0 auto 8px;
+    background:var(--panel-bg);
+    border:1px solid var(--panel-line);
+    border-radius:16px;
+    padding:7px 12px;
+    text-align:left;
+  }
+  .map-monologue img{
+    width:32px; height:32px;
+    border-radius:50%;
+    object-fit:cover;
+    flex:none;
+    border:1px solid var(--panel-line);
+  }
+  .map-monologue p{
+    margin:0;
+    font-size:11.5px;
+    line-height:1.45;
+    color:var(--ink);
+    letter-spacing:.02em;
+  }
+  .map-footer-hint{ opacity:.85; }
+
+  /* ============ 場所選択・ワンクッション反応 ============ */
+  #locReact{
+    position:fixed; inset:0;
+    z-index:55;
+    display:flex; align-items:flex-end; justify-content:center;
+    background:rgba(2,5,10,.55);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .3s ease;
+    padding:0 16px calc(28px + env(safe-area-inset-bottom,0px));
+    cursor:pointer;
+  }
+  #locReact.active{
+    opacity:1;
+    pointer-events:auto;
+  }
+  .loc-react-card{
+    position:relative;
+    width:100%;
+    max-width:520px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    background:rgba(6,10,8,.9);
+    border:1px solid var(--panel-line);
+    border-radius:16px;
+    padding:14px 18px;
+    backdrop-filter:blur(4px);
+    transform:translateY(10px);
+    opacity:0;
+    transition:transform .35s ease, opacity .35s ease;
+  }
+  #locReact.active .loc-react-card{
+    transform:translateY(0);
+    opacity:1;
+  }
+  .loc-react-icon{
+    flex:none;
+    width:52px; height:52px;
+    border-radius:50%;
+    object-fit:cover;
+    border:2px solid var(--glow);
+    box-shadow:0 6px 14px rgba(0,0,0,.45);
+  }
+  .loc-react-text{
+    flex:1;
+    font-size:13.5px;
+    line-height:1.7;
+    letter-spacing:.03em;
+    color:var(--ink);
+  }
+  .loc-react-hint{
+    position:absolute;
+    right:14px; bottom:6px;
+    width:8px; height:8px;
+    border-right:2px solid var(--glow);
+    border-bottom:2px solid var(--glow);
+    transform:rotate(45deg);
+    animation:nextbob 1.3s ease-in-out infinite;
+    opacity:.85;
+  }
+
+  /* ============ シーン画面 ============ */
+  #sceneScreen{
+    position:fixed; inset:0;
+    z-index:50;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .5s ease;
+  }
+  #sceneScreen.active{
+    opacity:1;
+    pointer-events:auto;
+  }
+  .scene-bg{
+    position:absolute; inset:0;
+    width:100%; height:100%;
+    object-fit:cover;
+    display:block;
+  }
+  .scene-bg-blur{
+    position:absolute; inset:0;
+    width:100%; height:100%;
+    object-fit:cover;
+    filter:blur(22px) brightness(.55) saturate(1.1);
+    transform:scale(1.15);
+    display:block;
+  }
+  .scene-card-wrap{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    padding:70px 24px 150px;
+    z-index:2;
+  }
+  .scene-card{
+    max-width:92vw;
+    max-height:100%;
+    border-radius:16px;
+    box-shadow:0 12px 40px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.12);
+    display:block;
+  }
+  .scene-shade{
+    position:absolute; inset:0;
+    background:linear-gradient(to bottom, rgba(0,0,0,.42) 0%, transparent 22%, transparent 62%, rgba(0,0,0,.72) 100%);
+    pointer-events:none;
+  }
+  .fireflies{
+    position:absolute; inset:0;
+    pointer-events:none;
+  }
+  .firefly-wrap{ position:absolute; will-change:transform; }
+  .firefly-wrap.is-flying{
+    animation-name:drift;
+    animation-timing-function:ease-in-out;
+    animation-iteration-count:infinite;
+  }
+  .firefly-dot{
+    border-radius:50%;
+    background:radial-gradient(circle, var(--glow-core) 0%, var(--glow) 35%, transparent 72%);
+    animation-name:blink;
+    animation-timing-function:ease-in-out;
+    animation-iteration-count:infinite;
+    filter:blur(0.4px);
+  }
+  @keyframes drift{
+    0%   { transform:translate(0,0); }
+    25%  { transform:translate(var(--dx1), var(--dy1)); }
+    50%  { transform:translate(var(--dx2), var(--dy2)); }
+    75%  { transform:translate(var(--dx3), var(--dy3)); }
+    100% { transform:translate(0,0); }
+  }
+  @keyframes blink{
+    0%, 100% { opacity:.12; transform:scale(.75); }
+    50%      { opacity:1;   transform:scale(1); }
+  }
+
+  .scene-back{
+    position:absolute; top:calc(14px + env(safe-area-inset-top,0px)); left:14px;
+    z-index:5;
+    background:var(--panel-bg);
+    border:1px solid var(--panel-line);
+    color:var(--ink);
+    font-family:inherit;
+    font-size:12px;
+    letter-spacing:.03em;
+    padding:8px 14px;
+    border-radius:20px;
+    cursor:pointer;
+  }
+  .scene-caption{
+    position:absolute; left:0; right:0; bottom:0;
+    padding:26px 22px calc(22px + env(safe-area-inset-bottom,0px));
+    z-index:4;
+  }
+  .scene-caption h1{
+    margin:0 0 6px;
+    font-family:'Shippori Mincho', serif;
+    font-weight:600;
+    font-size:clamp(18px, 3.6vw, 25px);
+    letter-spacing:.05em;
+  }
+  .scene-caption p{
+    margin:0;
+    font-size:12.5px;
+    line-height:1.7;
+    letter-spacing:.03em;
+    color:var(--muted);
+    max-width:34em;
+  }
+  .scene-tag{
+    display:inline-block;
+    font-size:10px;
+    letter-spacing:.14em;
+    color:var(--glow);
+    border:1px solid var(--panel-line);
+    background:var(--panel-bg);
+    padding:3px 9px;
+    border-radius:12px;
+    margin-bottom:8px;
+  }
+
+  /* ============ タイトル / 名前入力画面 ============ */
+  .to-intro{ position:absolute; top:calc(12px + env(safe-area-inset-top,0px)); left:12px; z-index:5; font-size:12px; color:#fff; text-decoration:none; background:rgba(0,0,0,.4); padding:6px 14px; border-radius:999px; letter-spacing:.04em; }
+  #titleScreen, #heroineScreen{
+    position:fixed; inset:0;
+    z-index:60;
+    display:flex; align-items:center; justify-content:center;
+    transition:opacity .5s ease;
+  }
+  #titleScreen.hidden, #heroineScreen.hidden{
+    opacity:0;
+    pointer-events:none;
+  }
+  .intro-bg{
+    position:absolute; inset:0;
+    width:100%; height:100%;
+    object-fit:cover;
+    filter:brightness(.5) saturate(1.05);
+  }
+  .intro-shade{
+    position:absolute; inset:0;
+    background:linear-gradient(to bottom, rgba(2,5,10,.55) 0%, rgba(2,5,10,.35) 40%, rgba(2,5,10,.85) 100%);
+  }
+  .intro-panel{
+    position:relative;
+    z-index:2;
+    width:min(420px, calc(100vw - 40px));
+    max-height:calc(100vh - 60px);
+    overflow-y:auto;
+    padding:26px 22px calc(26px + env(safe-area-inset-bottom,0px));
+    text-align:center;
+  }
+  .intro-eyebrow{
+    font-size:11px;
+    letter-spacing:.28em;
+    color:var(--glow);
+    margin-bottom:8px;
+  }
+  .copyright{
+    position:absolute;
+    left:0; right:0;
+    bottom:calc(10px + env(safe-area-inset-bottom,0px));
+    z-index:2;
+    text-align:center;
+    font-size:10px;
+    letter-spacing:.06em;
+    color:var(--muted);
+    opacity:.65;
+  }
+  .intro-logo{
+    font-family:'Shippori Mincho', serif;
+    font-weight:600;
+    font-size:clamp(26px, 7vw, 34px);
+    letter-spacing:.08em;
+    margin:0 0 6px;
+    text-shadow:0 2px 18px rgba(0,0,0,.6);
+  }
+  .intro-sub{
+    font-size:12px;
+    color:var(--muted);
+    letter-spacing:.05em;
+    margin-bottom:34px;
+  }
+  .intro-label{
+    font-size:11px;
+    letter-spacing:.14em;
+    color:var(--muted);
+    text-align:left;
+    margin-bottom:8px;
+  }
+  .name-input{
+    width:100%;
+    background:rgba(255,255,255,.06);
+    border:1px solid var(--panel-line);
+    border-radius:12px;
+    padding:14px 16px;
+    font-size:16px;
+    font-family:inherit;
+    color:var(--ink);
+    letter-spacing:.04em;
+    outline:none;
+    margin-bottom:6px;
+  }
+  .name-input:focus{
+    border-color:var(--glow);
+    background:rgba(255,255,255,.1);
+  }
+  .name-input::placeholder{ color:rgba(238,244,255,.35); }
+  .name-hint{
+    text-align:left;
+    font-size:10.5px;
+    color:rgba(159,176,196,.75);
+    margin-bottom:30px;
+  }
+  .intro-btn{
+    width:100%;
+    background:linear-gradient(135deg, var(--glow), #9fd65a);
+    color:#0d1b06;
+    border:none;
+    border-radius:14px;
+    padding:15px 0;
+    font-family:inherit;
+    font-weight:700;
+    font-size:14.5px;
+    letter-spacing:.1em;
+    cursor:pointer;
+    box-shadow:0 8px 22px rgba(217,242,122,.28);
+    transition:transform .15s ease, opacity .15s ease;
+  }
+  .intro-btn:active{ transform:scale(.98); }
+  .intro-btn[disabled]{
+    opacity:.35;
+    box-shadow:none;
+    cursor:default;
+  }
+  .intro-back{
+    display:inline-block;
+    margin-top:18px;
+    font-size:11.5px;
+    color:var(--muted);
+    letter-spacing:.05em;
+    background:none;
+    border:none;
+    cursor:pointer;
+    text-decoration:underline;
+    text-underline-offset:3px;
+  }
+  .intro-btn-secondary{
+    width:100%;
+    background:rgba(238,244,255,.08);
+    color:var(--ink);
+    border:1px solid rgba(238,244,255,.25);
+    border-radius:14px;
+    padding:13px 0;
+    font-family:inherit;
+    font-weight:600;
+    font-size:13px;
+    letter-spacing:.08em;
+    cursor:pointer;
+    margin-bottom:12px;
+    transition:transform .15s ease, opacity .15s ease;
+  }
+  .intro-btn-secondary:active{ transform:scale(.98); }
+  .intro-btn-secondary.hidden{ display:none; }
+  .play-count-hint{
+    font-size:10.5px;
+    color:rgba(159,176,196,.75);
+    margin-bottom:10px;
+  }
+  .overwrite-hint{
+    margin-top:10px;
+    margin-bottom:0;
+  }
+
+  /* ============ ヒロイン選択 ============ */
+  .heroine-list{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    margin-bottom:8px;
+  }
+  .heroine-card{
+    position:relative;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    background:rgba(255,255,255,.05);
+    border:1px solid var(--panel-line);
+    border-radius:16px;
+    padding:10px 14px 10px 10px;
+    text-align:left;
+    cursor:pointer;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .heroine-card:active{ transform:scale(.99); }
+  .heroine-card.selected{
+    border-color:var(--glow);
+    background:rgba(217,242,122,.1);
+    box-shadow:0 0 0 1px var(--glow) inset;
+  }
+  .heroine-card.locked{
+    cursor:default;
+    opacity:.5;
+  }
+  .heroine-card.record{
+    cursor:default;
+  }
+  .heroine-card.record:active{ transform:none; }
+  .heroine-card.record .heroine-name{ color:var(--muted); font-size:13px; }
+  .heroine-card.record .heroine-info{ padding-left:2px; }
+  .heroine-thumb{
+    width:52px; height:70px;
+    border-radius:10px;
+    overflow:hidden;
+    flex:none;
+    background:rgba(0,0,0,.3);
+    display:flex; align-items:flex-start; justify-content:center;
+  }
+  .heroine-thumb img{
+    width:100%;
+    height:140%;
+    object-fit:cover;
+    object-position:top center;
+  }
+  .heroine-thumb.locked-thumb{
+    align-items:center;
+    font-size:20px;
+    color:var(--muted);
+  }
+  .heroine-info{ flex:1; min-width:0; }
+  .heroine-name{
+    font-family:'Shippori Mincho', serif;
+    font-weight:600;
+    font-size:15px;
+    letter-spacing:.04em;
+    margin-bottom:3px;
+  }
+  .heroine-name ruby{ ruby-position:over; }
+  .heroine-name rt{
+    font-size:9px;
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    color:var(--muted);
+    letter-spacing:.02em;
+  }
+  .heroine-desc{
+    font-size:11px;
+    color:var(--muted);
+    line-height:1.5;
+    letter-spacing:.02em;
+  }
+  .heroine-badge{
+    position:absolute;
+    top:8px; right:10px;
+    font-size:9px;
+    letter-spacing:.08em;
+    background:rgba(0,0,0,.4);
+    border:1px solid var(--panel-line);
+    padding:2px 7px;
+    border-radius:8px;
+    color:var(--muted);
+  }
+  .heroine-check{
+    position:absolute;
+    top:-6px; left:36px;
+    width:20px; height:20px;
+    background:var(--glow);
+    color:#0a1206;
+    border-radius:50%;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    font-size:12px;
+    font-weight:700;
+  }
+  .heroine-card.selected .heroine-check{ display:flex; }
+
+  /* ============ プロローグ（アドベンチャーログ） ============ */
+  #prologueScreen{
+    position:fixed; inset:0;
+    z-index:55;
+    background:#05070a;
+    transition:opacity .5s ease;
+    cursor:pointer;
+  }
+  #prologueScreen.theme-cool{
+    --glow: #7fd6ff;
+    --glow-core: #eaf9ff;
+    --panel-line: rgba(127, 214, 255, .3);
+    --accent: #9fb4ff;
+  }
+  .pro-bg{
+    position:absolute; inset:0;
+    width:100%; height:100%;
+    object-fit:cover;
+    transition:opacity .55s ease, filter .55s ease;
+  }
+  .pro-bg.dusk{
+    filter:brightness(.5) saturate(1.15) hue-rotate(-8deg) contrast(1.05);
+  }
+  .pro-shade{
+    position:absolute; inset:0;
+    background:linear-gradient(to bottom, rgba(0,0,0,.4) 0%, transparent 30%, transparent 55%, rgba(0,0,0,.88) 100%);
+    pointer-events:none;
+  }
+  /* 回想シーン用：写真的な背景を消し、白っぽい紙面に人物だけがぼんやり浮かぶような、
+     抽象的・思い出語り風の見せ方にする。 */
+  #prologueScreen.flashback{
+    background:#f4f1e9;
+  }
+  #prologueScreen.flashback .pro-bg{
+    opacity:0 !important;
+  }
+  #prologueScreen.flashback .pro-shade{
+    background:linear-gradient(to bottom, rgba(244,241,233,0) 0%, rgba(244,241,233,0) 55%, rgba(244,241,233,.92) 100%);
+  }
+  .pro-sprite.emphasis{
+    height:83%;
+    filter:drop-shadow(0 14px 20px rgba(60,50,38,.18));
+  }
+  .pro-skip{
+    position:absolute; top:calc(14px + env(safe-area-inset-top,0px)); right:14px;
+    z-index:6;
+    background:var(--panel-bg);
+    border:1px solid var(--panel-line);
+    color:var(--muted);
+    font-family:inherit;
+    font-size:11px;
+    letter-spacing:.05em;
+    padding:7px 13px;
+    border-radius:20px;
+    cursor:pointer;
+  }
+  .pro-sprite{
+    position:absolute;
+    bottom:0; left:50%;
+    height:72%;
+    transform:translate(-50%, 0);
+    filter:drop-shadow(0 20px 30px rgba(0,0,0,.5));
+    transition:opacity .45s ease, transform .45s ease, filter .55s ease, height .45s ease;
+    opacity:0;
+  }
+  .pro-sprite.show{ opacity:1; }
+  .pro-sprite.night{
+    filter:brightness(.83) saturate(.9) contrast(1.04) hue-rotate(-5deg) drop-shadow(0 20px 30px rgba(0,0,0,.65));
+  }
+  .pro-textbox{
+    position:absolute; left:0; right:0; bottom:0;
+    z-index:5;
+    padding:0 16px calc(10px + env(safe-area-inset-bottom,0px));
+  }
+  .pro-namewrap{
+    display:flex;
+    margin-bottom:-1px;
+  }
+  .pro-name{
+    display:inline-block;
+    background:rgba(10,16,10,.88);
+    border:1px solid var(--panel-line);
+    border-bottom:none;
+    color:var(--glow);
+    font-family:'Shippori Mincho', serif;
+    font-weight:600;
+    font-size:13px;
+    letter-spacing:.08em;
+    padding:6px 16px;
+    border-radius:12px 12px 0 0;
+  }
+  .pro-name.is-player{ color:#bcd4ff; }
+  /* スマホの通知/メッセージを受け取る演出。会話ボックスと見た目を変えて、
+     「その場で喋っている」のではなく「画面越しのメッセージ」だと一目でわかるようにする。 */
+  .pro-name.notification{
+    background:#fff;
+    color:#2c2c2e;
+    border-color:rgba(0,0,0,.08);
+  }
+  .pro-name.notification::before{
+    content:"📱 ";
+  }
+  .pro-box{
+    position:relative;
+    background:rgba(6,10,8,.82);
+    border:1px solid var(--panel-line);
+    border-radius:4px 14px 14px 14px;
+    padding:12px 18px 10px;
+    min-height:72px;
+    backdrop-filter:blur(4px);
+  }
+  .pro-box.notification{
+    background:rgba(255,255,255,.96);
+    border-color:rgba(0,0,0,.08);
+  }
+  .pro-box.notification .pro-text{
+    color:#1c1c1e;
+  }
+  /* 金文字/青文字の締め一言は、枠の縦方向のど真ん中に来るようにする。
+     pro-boxをflexにすると、非表示中でもdisplay:blockのままのproCta/proChoices
+     （.hiddenはopacity:0のみでdisplay:noneにはしない設計）が同じ行の枠を食い合って
+     pro-textが不本意に狭くなるため、flexは使わずposition:absoluteで中央寄せする。 */
+  .pro-box.gold,
+  .pro-box.blue{
+    min-height:110px;
+  }
+  .pro-text.gold,
+  .pro-text.blue{
+    /* .pro-text.riseの入場アニメがtransformを使うので、それと競合しないよう
+       centeringはtransformではなくflexで行う（insetは枠のpaddingの内側基準）。 */
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .pro-face-inset{
+    position:absolute;
+    top:-4px; left:-14px;
+    width:54px; height:54px;
+    border-radius:50%;
+    border:2px solid var(--glow);
+    box-shadow:0 8px 18px rgba(0,0,0,.5);
+    background:rgba(6,10,8,.9);
+    opacity:0;
+    transform:scale(.78) translateX(-6px);
+    transition:opacity .35s ease, transform .35s ease;
+    pointer-events:none;
+    z-index:2;
+  }
+  .pro-face-inset.show{
+    opacity:1;
+    transform:scale(1) translateX(0);
+  }
+  .pro-text{
+    font-size:14px;
+    line-height:1.9;
+    letter-spacing:.03em;
+    color:var(--ink);
+    white-space:pre-wrap;
+    opacity:0;
+  }
+  .pro-text.rise{
+    animation:textRise .6s ease forwards;
+  }
+  /* エンディング締めの一言だけに使う特別色の演出（金文字／青文字） */
+  .pro-text.gold{
+    font-family:'Shippori Mincho', serif;
+    font-size:22px;
+    font-weight:700;
+    text-align:center;
+    letter-spacing:.12em;
+    background:linear-gradient(180deg,#fff3c4 0%,#e8c468 45%,#c99a3a 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    text-shadow:0 0 18px rgba(232,196,104,.45);
+  }
+  .pro-text.blue{
+    font-family:'Shippori Mincho', serif;
+    font-size:19px;
+    font-weight:700;
+    text-align:center;
+    letter-spacing:.08em;
+    color:#7fd6ff;
+    text-shadow:0 0 16px rgba(127,214,255,.65), 0 0 4px rgba(234,249,255,.5);
+  }
+  @keyframes textRise{
+    from{ opacity:0; transform:translateY(7px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  .pro-next{
+    position:absolute;
+    right:16px; bottom:10px;
+    width:9px; height:9px;
+    border-right:2px solid var(--glow);
+    border-bottom:2px solid var(--glow);
+    transform:rotate(45deg);
+    animation:nextbob 1.3s ease-in-out infinite;
+    opacity:.85;
+  }
+  @keyframes nextbob{
+    0%,100%{ transform:rotate(45deg) translate(0,0); }
+    50%{ transform:rotate(45deg) translate(3px,3px); }
+  }
+  .pro-cta{
+    width:100%;
+    margin-top:12px;
+    background:linear-gradient(135deg, var(--glow), var(--glow-core));
+    color:#0d1b06;
+    border:none;
+    border-radius:14px;
+    padding:15px 0;
+    font-family:inherit;
+    font-weight:700;
+    font-size:14px;
+    letter-spacing:.08em;
+    cursor:pointer;
+    box-shadow:0 8px 22px rgba(217,242,122,.28);
+  }
+  #prologueScreen.theme-cool .pro-cta{
+    color:#06202c;
+    box-shadow:0 8px 22px rgba(127,214,255,.32);
+  }
+  .pro-choices{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    margin-top:12px;
+  }
+  .pro-choices.hidden{ display:none; }
+  .pro-choice-btn{
+    width:100%;
+    background:rgba(255,255,255,.08);
+    color:var(--ink);
+    border:1.5px solid rgba(217,242,122,.55);
+    border-radius:14px;
+    padding:13px 14px;
+    font-family:inherit;
+    font-weight:700;
+    font-size:13.5px;
+    letter-spacing:.04em;
+    cursor:pointer;
+    text-align:center;
+    transition:background .15s ease, transform .15s ease;
+  }
+  .pro-choice-btn:active{
+    background:rgba(217,242,122,.22);
+    transform:scale(.98);
+  }
+  #prologueScreen.theme-cool .pro-choice-btn{
+    border-color:rgba(127,214,255,.55);
+  }
+  #prologueScreen.theme-cool .pro-choice-btn:active{
+    background:rgba(127,214,255,.22);
+  }
+  .bgm-toggle{
+    position:fixed;
+    top:calc(12px + env(safe-area-inset-top,0px));
+    left:12px;
+    z-index:9999;
+    width:38px;
+    height:38px;
+    border-radius:50%;
+    border:1.5px solid rgba(255,255,255,.35);
+    background:rgba(10,14,10,.55);
+    color:#fff;
+    font-size:16px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    backdrop-filter:blur(4px);
+  }
+  .bgm-toggle.muted{ opacity:.5; }
+</style>
+</head>
+<body>
+
+  <audio id="bgmAudio" preload="auto"></audio>
+  <button class="bgm-toggle" id="bgmToggle" title="BGMのオン/オフ">🔊</button>
+
+  <div id="titleScreen">
+    <a class="to-intro" href="index.html">‹ 作品紹介</a>
+    <img class="intro-bg" src="img/intro_bg.webp" alt="">
+    <div class="intro-shade"></div>
+    <div class="intro-panel">
+      <div class="intro-eyebrow">INTERACTIVE NOVEL</div>
+      <h1 class="intro-logo">オフラインサマー</h1>
+      <p class="intro-sub">―― 田舎の夏、君と。</p>
+
+      <div class="intro-label">主人公の名前</div>
+      <input type="text" id="nameInput" class="name-input" placeholder="例：ハルト" maxlength="10">
+      <div class="name-hint">未入力の場合は「ハルト」で始まります。あとで変更もできます。</div>
+
+      <button class="intro-btn-secondary hidden" id="continueBtn">続きから</button>
+      <div class="play-count-hint hidden" id="playCountHint"></div>
+      <button class="intro-btn" id="toHeroineBtn">次へ ― ヒロインを選ぶ</button>
+      <div class="play-count-hint overwrite-hint hidden" id="overwriteHint">※ 始めからやる場合、続きのデータは上書きされます。</div>
+    </div>
+    <div class="copyright">© 2026 はぜる</div>
+  </div>
+
+  <div id="heroineScreen" class="hidden">
+    <img class="intro-bg" src="img/intro_bg.webp" alt="">
+    <div class="intro-shade"></div>
+    <div class="intro-panel">
+      <div class="intro-eyebrow">CHOOSE YOUR SUMMER</div>
+      <h1 class="intro-logo" style="font-size:22px;">ヒロインを選ぶ</h1>
+      <p class="intro-sub" id="heroineSubText">同じ田舎町、同じ夏休み。<br>誰と過ごす夏にする？</p>
+
+      <div class="heroine-list" id="heroineList"></div>
+
+      <button class="intro-btn" id="startGameBtn" disabled>この夏を、はじめる</button>
+      <button class="intro-back" id="backToTitleBtn">← 名前の入力に戻る</button>
+    </div>
+  </div>
+
+  <div id="prologueScreen" class="hidden">
+    <img class="pro-bg" id="proBg" src="" alt="">
+    <div class="pro-shade"></div>
+    <div class="fireflies" id="proFireflies"></div>
+    <button class="pro-skip" id="proSkip">スキップ ›</button>
+    <img class="pro-sprite" id="proSprite" src="" alt="">
+    <div class="pro-textbox">
+      <div class="pro-namewrap"><span class="pro-name" id="proName"></span></div>
+      <div class="pro-box" id="proBox">
+        <img class="pro-face-inset" id="proFaceInset" src="" alt="">
+        <p class="pro-text" id="proText"></p>
+        <div class="pro-next" id="proNext"></div>
+        <div class="pro-choices hidden" id="proChoices"></div>
+        <button class="pro-cta hidden" id="proCta">二人で、田舎を歩き出す</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="topbar hidden" id="topbar">
+    <div class="title">ひだまりの里</div>
+    <div class="topbar-right">
+      <div class="day" id="dayLabel">8月3日 ／ 圏外 3日目</div>
+      <div class="stamina hidden" id="staminaBar"></div>
+    </div>
+  </div>
+
+  <button class="back-to-select hidden" id="backToSelectBtn">← ヒロイン選択に戻る</button>
+
+  <div id="mapScreen" class="hidden">
+    <div class="map-frame">
+      <div class="map-viewport">
+        <img class="map-img" src="img/map2.webp" alt="ひだまりの里 マップ">
+        <div id="hotspotLayer"></div>
+        <div class="map-oob">圏外エリア</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="map-footer hidden" id="mapFooter">
+    <div class="map-monologue" id="mapMonologue">
+      <img id="monologueIcon" src="" alt="">
+      <p id="monologueText"></p>
+    </div>
+    <div class="map-footer-hint">今日行ける場所を選んでね</div>
+  </div>
+
+  <div id="locReact">
+    <div class="loc-react-card">
+      <img class="loc-react-icon" id="locReactIcon" src="" alt="">
+      <p class="loc-react-text" id="locReactText"></p>
+      <div class="loc-react-hint"></div>
+    </div>
+  </div>
+
+  <div id="sceneScreen">
+    <img class="scene-bg" id="sceneBg" src="" alt="">
+    <img class="scene-bg-blur" id="sceneBgBlur" src="" alt="">
+    <div class="scene-card-wrap" id="sceneCardWrap">
+      <img class="scene-card" id="sceneCard" src="" alt="">
+    </div>
+    <div class="scene-shade"></div>
+    <div class="fireflies" id="fireflies"></div>
+    <button class="scene-back" id="backBtn">← 地図へ戻る</button>
+    <div class="scene-caption">
+      <span class="scene-tag" id="sceneTag">EVENT SPOT</span>
+      <h1 id="sceneTitle"></h1>
+      <p id="sceneDesc"></p>
+    </div>
+  </div>
+
+<script>
+(function(){
+  const IMG = {
+    tenbo: "img/tenbo.webp",
+    chikurin: "img/chikurin.webp",
+    dagashi: "img/dagashi.webp",
+    eki: "img/eki.webp",
+    keiryu: "img/keiryu.webp",
+    jinja: "img/jinja.webp",
+    obaachan: "img/obaachan.webp",
+    hotaruNight: "img/hotaruNight.webp",
+    hotaruDay: "img/hotaruDay.webp",
+    tamakiSprite: "img/tamakiSprite.webp",
+    // エピローグ（二学期の廊下）用背景
+    tamakiHallway: "img/tamakiHallway.webp",
+    tamakiFaceSmile: "img/tamakiFaceSmile.webp",
+    tamakiYukata: "img/tamakiYukata.webp",
+    tamakiYukataHappy: "img/tamakiYukataHappy.webp",
+    // 制服環（教室シーン用）。型抜き済みの3ポーズを個別に切り出したもの。
+    tamakiUniform: "img/tamakiUniform.webp",
+    tenboNight: "img/tenboNight.webp",
+    jinjaNight: "img/jinjaNight.webp",
+    obaachanNight: "img/obaachanNight.webp",
+    // 夜枠(3回目の行動)用: 竹林・駄菓子屋・駅・渓流の夜背景(試作31版から復元)
+    chikurinNight: "img/chikurinNight.webp",
+    dagashiNight: "img/dagashiNight.webp",
+    ekiNight: "img/ekiNight.webp",
+    keiryuNight: "img/keiryuNight.webp",
+    tamakiCasualD: "img/tamakiCasualD.webp",
+    tamakiCasualDHappy: "img/tamakiCasualDHappy.webp"
+  };
+
+  // BGM: bgm01〜bgm08.mp3 を順番に流して、最後まで行ったら1曲目に戻る「サントラループ」。
+  // ブラウザの自動再生制限があるので、最初のユーザー操作をきっかけに再生を始める。
+  const BGM_TRACKS = ["bgm01.mp3","bgm02.mp3","bgm03.mp3","bgm04.mp3","bgm05.mp3","bgm06.mp3","bgm07.mp3","bgm08.mp3"];
+  let bgmTrackIndex = 0;
+  const bgmAudio = document.getElementById("bgmAudio");
+  const bgmToggle = document.getElementById("bgmToggle");
+  bgmAudio.volume = 0.35;
+  bgmAudio.src = BGM_TRACKS[bgmTrackIndex];
+  let bgmMuted = false;
+  let bgmStarted = false;
+
+  bgmAudio.addEventListener("ended", () => {
+    bgmTrackIndex = (bgmTrackIndex + 1) % BGM_TRACKS.length;
+    bgmAudio.src = BGM_TRACKS[bgmTrackIndex];
+    if (!bgmMuted) bgmAudio.play().catch(() => {});
+  });
+
+  function startBgmOnce(){
+    if (bgmStarted) return;
+    bgmStarted = true;
+    if (!bgmMuted){
+      bgmAudio.play().catch(() => {});
+    }
+    document.removeEventListener("click", startBgmOnce);
+    document.removeEventListener("touchstart", startBgmOnce);
+  }
+  document.addEventListener("click", startBgmOnce);
+  document.addEventListener("touchstart", startBgmOnce);
+
+  bgmToggle.addEventListener("click", () => {
+    bgmMuted = !bgmMuted;
+    if (bgmMuted){
+      bgmAudio.pause();
+      bgmToggle.textContent = "🔇";
+      bgmToggle.classList.add("muted");
+    } else {
+      bgmAudio.play().catch(() => {});
+      bgmToggle.textContent = "🔊";
+      bgmToggle.classList.remove("muted");
+    }
+  });
+
+  const HEROINES = [
+    {
+      id: "tamaki",
+      name: "夜宮 環",
+      reading: "よみや たまき",
+      thumb: IMG.tamakiCasualD,
+      sprite: IMG.tamakiCasualD,
+      face: IMG.tamakiFaceSmile,
+      locked: false,
+      desc: "「学園一」なんて呼ばれてる、誰も踏み込めない都会顔の美少女。実は感情を殺して馴染んでいるだけで、電波の切れたこの町で、少しずつ素の顔が覗いていく。"
+    }
+  ];
+
+  let playerName = "";
+  let selectedHeroineId = null;
+
+  const LOCATIONS = [
+    { id:"tenbo",    name:"展望台・星空スポット", top:"7.6%",  left:"24.8%", img:IMG.tenbo,
+      desc:"村を見下ろす高台。二人だけの時間が流れる。夜は満天の星空…。",
+      react:{ tamaki:"……悪くない眺め、かもね。", default:"良い眺めになりそう。" },
+      reactRepeat:{ tamaki: [
+        "また展望台、景色は変わらないけどね",
+        "この時間の空、悪くないかも",
+        "……風、気持ちいいね、ここ"
+      ] },
+      reactLate:{ tamaki: [
+        () => `${playerName}と見る星空、結構好きなんだよね`,
+        "また展望台？　付き合ってあげる",
+        "……星、また綺麗に見えるといいね"
+      ] } },
+    { id:"chikurin", name:"竹林",                 top:"31%", left:"32.8%",   img:IMG.chikurin,
+      desc:"静けさに包まれる場所。ゆっくり話したいときに。",
+      react:{ tamaki:"静かなとこ、嫌いじゃない。", default:"涼しそうな場所だね。" },
+      reactRepeat:{ tamaki: [
+        "また竹林、静かでいいよね",
+        "この葉擦れの音、嫌いじゃない",
+        "……相変わらず、涼しいとこ"
+      ] },
+      reactLate:{ tamaki: [
+        "静かな場所、一人より二人の方が好きになってきたかも",
+        "竹林、なんか落ち着くから好きなんだよね",
+        "……ここでの沈黙、嫌いじゃないんだ"
+      ] } },
+    { id:"dagashi",  name:"駄菓子屋",             top:"47.6%",   left:"16.4%",   img:IMG.dagashi,
+      desc:"あぜ道の途中にある小さな店。懐かしい味と、何気ない会話。",
+      react:{ tamaki:"……こういうお店、来たことないかも。", default:"寄ってみようか。" },
+      reactRepeat:{ tamaki: [
+        "……また、何か買うの？",
+        "この店、意外と飽きないね",
+        "……今日は何にしよっかな"
+      ] },
+      reactLate:{ tamaki: [
+        () => `また${playerName}とラムネ、付き合ってよ`,
+        "また何か買うの、付き合うけど",
+        () => `${playerName}と来ると、なんか味が違う気がする`
+      ] } },
+    { id:"obaachan", name:"おばあちゃん家（2軒）", top:"50.6%", left:"49.2%", img:IMG.obaachan,
+      desc:"遊びに行くと、いつもお茶とお菓子が出てくる。二軒の家、賑やかな夏。",
+      react:{ tamaki:"……行くの、あそこ？", default:"寄ってみようか。" },
+      reactRepeat:{ tamaki: [
+        "おばあちゃんち、また寄ってく？",
+        "……お邪魔しても大丈夫かな",
+        "また顔出すの、いいよね"
+      ] },
+      reactLate:{ tamaki: [
+        "……おかえりって言われるの、もう慣れたかも",
+        "おばあちゃんち、なんか居心地いいんだよね",
+        "……もう、うちみたいなもんかも"
+      ] } },
+    { id:"jinja",    name:"神社・高台",           top:"49%", left:"82.8%", img:IMG.jinja,
+      desc:"夏祭りの舞台。裏手の高台は、花火を見る特等席。",
+      react:{ tamaki:"祭りとか、柄じゃないんだけど。", default:"行ってみる？" },
+      reactRepeat:{ tamaki: [
+        "また神社、行くの？",
+        "この階段、地味にきついんだよね",
+        "……静かで、嫌いじゃないとこ"
+      ] },
+      reactLate:{ tamaki: [
+        // 花火の約束と願い事の話は、神社の10日目以降特別イベントを実際に経験済みの時だけ出す。
+        { text: () => `花火、${playerName}と見る約束、忘れないでよね`, requires: () => tamakiJinjaSpecialShown },
+        "また神社、静かでいいよね",
+        { text: () => `お願い事、${playerName}にも半分教えてあげようかな`, requires: () => tamakiJinjaSpecialShown }
+      ] } },
+    { id:"eki",      name:"駅",                   top:"64.2%", left:"32.8%", img:IMG.eki,
+      desc:"ここが、旅の始まり。駅を出た瞬間、電波が途絶える―― それは、この世界の入り口。",
+      react:{ tamaki:"……相変わらず、電波悪いね。", default:"駅、久しぶりだね。" },
+      reactRepeat:{ tamaki: [
+        "また駅、電波悪いのは相変わらず",
+        "……この時間の駅、人少ないね",
+        "圏外の駅、なんか落ち着くかも"
+      ] },
+      reactLate:{ tamaki: [
+        "圏外のこの駅、意外と好きになってきた",
+        "……この駅、なんか落ち着くんだよね",
+        "圏外、そんなに悪くないかも"
+      ] } },
+    { id:"keiryu",   name:"渓流・吊り橋",         top:"20.8%", left:"90.8%",   img:IMG.keiryu,
+      desc:"少し遠く、ちょっとした冒険。吊り橋を渡ると、澄んだ渓流が待っている。",
+      react:{ tamaki:"高いとこ、平気なタイプ？", default:"渡ってみようか。" },
+      reactRepeat:{ tamaki: [
+        "また渡るんだ、あそこ。",
+        "……今日は、そんなに怖くないかも",
+        "川の音、涼しくていいよね"
+      ] },
+      reactLate:{ tamaki: [
+        () => `${playerName}がいるなら、また渡ってもいいかな`,
+        "また渡るの、平気になってきたかも",
+        () => `${playerName}と行くなら、吊り橋も悪くない`
+      ] } },
+    { id:"hotaru",   name:"小川・用水路（蛍）",   top:"37.4%",   left:"63%", img:IMG.hotaruNight,
+      special:"firefly",
+      desc:"夜になると、蛍が舞う。昼はのどかな水の流れ。",
+      react:{ tamaki:"夜、来てみる価値はありそう。", default:"夜に来てみたい場所だね。" },
+      reactRepeat:{ tamaki: [
+        "また来るの、あそこ？",
+        "……夜、行ってみる？",
+        "水の音、涼しくて好きかも"
+      ] },
+      reactLate:{ tamaki: [
+        // 蛍を実際に見た(=夜枠の本編を経験済み)場合だけ、蛍を前提にしたセリフを出す。
+        { text: "蛍がいなくても、ここに来る理由はもうあるし", requires: () => tamakiHotaruEpisodeShown },
+        { text: "……ここ、蛍関係なく好きな場所になったかも", requires: () => tamakiHotaruEpisodeShown },
+        () => `${playerName}と来る場所、増えてくね`
+      ] } }
+  ];
+
+  const titleScreen   = document.getElementById("titleScreen");
+  const heroineScreen = document.getElementById("heroineScreen");
+  const topbar        = document.getElementById("topbar");
+  const mapFooter      = document.getElementById("mapFooter");
+  const monologueIcon  = document.getElementById("monologueIcon");
+  const monologueText  = document.getElementById("monologueText");
+  const nameInput      = document.getElementById("nameInput");
+  const toHeroineBtn   = document.getElementById("toHeroineBtn");
+  const continueBtn    = document.getElementById("continueBtn");
+  const playCountHint  = document.getElementById("playCountHint");
+  const overwriteHint  = document.getElementById("overwriteHint");
+  const backToTitleBtn = document.getElementById("backToTitleBtn");
+  const heroineListEl  = document.getElementById("heroineList");
+  const startGameBtn   = document.getElementById("startGameBtn");
+  const dayLabel        = document.getElementById("dayLabel");
+  const staminaBar      = document.getElementById("staminaBar");
+  const backToSelectBtn = document.getElementById("backToSelectBtn");
+
+  function recordCardDesc(count){
+    if (count <= 0) return "まだ、環との夏を最後まで見ていない。";
+    if (count <= 2) return `${count}周、環との夏に立ち会った。`;
+    return `${count}周を重ねた、環との夏の記録。`;
+  }
+
+  function buildHeroineList(){
+    heroineListEl.innerHTML = "";
+    HEROINES.forEach(h => {
+      const card = document.createElement("div");
+      card.className = "heroine-card";
+      card.dataset.id = h.id;
+      const nameHtml = h.reading ? `<ruby>${h.name}<rt>${h.reading}</rt></ruby>` : h.name;
+      card.innerHTML = `
+        <div class="heroine-check">✓</div>
+        <div class="heroine-thumb">
+          <img src="${h.thumb}" alt="${h.name}">
+        </div>
+        <div class="heroine-info">
+          <div class="heroine-name">${nameHtml}</div>
+          <div class="heroine-desc">${h.desc}</div>
+        </div>
+      `;
+      card.addEventListener("click", () => selectHeroine(h.id));
+      heroineListEl.appendChild(card);
+    });
+
+    // 2枠目：かつての「近日公開」ロック枠を、環専用作品であることを踏まえて
+    // 「これまでのプレイ回数（エンディング到達回数）」を見せるカードに差し替える。
+    // 選択対象ではないので押しても何も起きない（クリックハンドラを付けない）。
+    // サムネ画像は置かず文字情報のみ（制服立ち絵だと昼仕様のハイライトが強く、
+    // カード内のどんな背景色に対してもコントラストが浮いて見えてしまうため）。
+    const count = getPlayCount();
+    const recordCard = document.createElement("div");
+    recordCard.className = "heroine-card record";
+    recordCard.innerHTML = `
+      ${count > 0 ? `<div class="heroine-badge">${count}周</div>` : ''}
+      <div class="heroine-info">
+        <div class="heroine-name">環との記録</div>
+        <div class="heroine-desc">${recordCardDesc(count)}</div>
+      </div>
+    `;
+    heroineListEl.appendChild(recordCard);
+  }
+
+  function selectHeroine(id){
+    selectedHeroineId = id;
+    [...heroineListEl.children].forEach(card => {
+      card.classList.toggle("selected", card.dataset.id === id);
+    });
+    startGameBtn.disabled = false;
+  }
+
+  function goToHeroineScreen(){
+    playerName = nameInput.value.trim() || "ハルト";
+    nameInput.value = playerName;
+    titleScreen.classList.add("hidden");
+    heroineScreen.classList.remove("hidden");
+    // 「環との記録」カードのプレイ回数は前回表示時点のものかもしれないので、
+    // ヒロイン選択画面に入るたびに作り直して最新の回数を反映する。
+    buildHeroineList();
+  }
+
+  function goToTitleScreen(){
+    heroineScreen.classList.add("hidden");
+    titleScreen.classList.remove("hidden");
+    updateContinueUI();
+  }
+
+  function isRouteComplete(){
+    return selectedHeroineId === "tamaki" && tamakiMatsuriDone;
+  }
+
+  function formatDay(){
+    if (usesStamina() && tamakiMatsuriDone){
+      // 夏祭り→二学期のイベントを経た後は、8月表示に戻ると時系列が逆転して見えるので、
+      // 9月ベースの表示に切り替える。
+      const sd = Math.max(1, dayCount - TAMAKI_MATSURI_DAY + 1);
+      return `9月${sd}日・二学期`;
+    }
+    const d = Math.min(dayCount, 31);
+    return `8月${d}日・圏外${d}日目`;
+  }
+
+  function updateDayLabel(dayText){
+    const heroine = HEROINES.find(h => h.id === selectedHeroineId);
+    if (!heroine) return;
+    dayLabel.textContent = `${playerName} × ${heroine.name} ／ ${dayText || formatDay()}`;
+  }
+
+  // 環だけ「1日3アクション」のスタミナ制。凛は従来どおり1回の行動＝1日。
+  function usesStamina(){
+    return selectedHeroineId === "tamaki";
+  }
+
+  // 今から行う行動が、その日の何回目か（0=朝, 1=昼〜夕方, 2=夜）
+  function currentTimeSlot(){
+    return usesStamina() ? actionCount : 0;
+  }
+
+  function advanceTime(){
+    if (usesStamina()){
+      actionCount++;
+      if (actionCount >= ACTIONS_PER_DAY){
+        actionCount = 0;
+        dayCount++;
+      }
+    } else {
+      dayCount++;
+    }
+    updateStaminaUI();
+  }
+
+  function updateStaminaUI(){
+    if (!usesStamina()){
+      staminaBar.classList.add("hidden");
+      return;
+    }
+    const remaining = ACTIONS_PER_DAY - actionCount;
+    const dots = "●".repeat(remaining) + "○".repeat(ACTIONS_PER_DAY - remaining);
+    staminaBar.innerHTML = `のこり行動 <span class="dot">${dots}</span>`;
+    staminaBar.classList.remove("hidden");
+  }
+
+  // 3回目の行動（夜）で、夜バージョンの素材があれば差し替える
+  function applyTimeOfDayBg(beats, loc){
+    if (!usesStamina() || currentTimeSlot() !== 2) return beats;
+    const nightKey = loc.id + "Night";
+    if (!IMG[nightKey]) return beats;
+    return beats.map(b => (b.bg === loc.id && !b.dusk) ? { ...b, bg: nightKey } : b);
+  }
+
+  // ポストカード演出（イベント消化後の据え置きシーン）用の背景も、夜なら差し替える
+  function getLocImage(loc){
+    if (usesStamina() && currentTimeSlot() === 2){
+      const nightKey = loc.id + "Night";
+      if (IMG[nightKey]) return IMG[nightKey];
+    }
+    return loc.img;
+  }
+
+  const MAP_MONOLOGUES = {
+    tamaki: {
+      early: [
+        "「……蝉の声、うるさいはずなのに、案外嫌いじゃないかも」",
+        "「暑い。……でも、東京の暑さとはちょっと違う気がする」",
+        "「圏外なんて、最初は不便としか思ってなかったんだけどな」",
+        "「……別に、あなたといるのが嫌ってわけじゃ、ないから」"
+      ],
+      mid: [
+        "「この夏、思ったより悪くないかも。……あなたのおかげ、とは言わないけど」",
+        "「蝉時雨って、こんなに賑やかだったんだ。前は、うるさいとしか思わなかったのに」",
+        "「……今日、何して過ごそうかな。あなたと、何する？」",
+        "「電波、まだ戻らなくていいかも。少なくとも、今は」"
+      ],
+      late: [
+        "「……あなたといると、時間が経つの、早すぎる」",
+        "「この夏が終わるの、正直ちょっと惜しい気がしてる」",
+        "「圏外なのに、こんなに満たされた気持ちになるなんて、思わなかった」",
+        "「……次、いつ会える？って、私から聞くの、変かな」"
+      ]
+    }
+  };
+
+  function updateMapMonologue(){
+    const table = MAP_MONOLOGUES[selectedHeroineId];
+    const heroine = HEROINES.find(h => h.id === selectedHeroineId);
+    if (!table || !heroine){
+      monologueText.textContent = "";
+      return;
+    }
+    const tier = dayCount <= 10 ? "early" : (dayCount <= 20 ? "mid" : "late");
+    const lines = table[tier];
+    const line = lines[Math.floor(Math.random() * lines.length)];
+    monologueIcon.src = heroine.face || heroine.thumb;
+    monologueText.textContent = line;
+  }
+
+  function enterMap(dayText){
+    sceneBusy = false;
+    prologueScreen.classList.add("hidden");
+    topbar.classList.remove("hidden");
+    mapFooter.classList.remove("hidden");
+    mapScreen.classList.remove("hidden");
+    updateDayLabel(dayText);
+    updateStaminaUI();
+    updateMapMonologue();
+    backToSelectBtn.classList.toggle("hidden", !isRouteComplete());
+    saveGame();
+  }
+
+  /* ============ プレイ状況の自動保存（ローカルストレージ） ============ */
+  const SAVE_KEY = "offlineSummer_save_v1";
+  const PLAYCOUNT_KEY = "offlineSummer_playCount_v1";
+
+  function getPlayCount(){
+    try {
+      return parseInt(localStorage.getItem(PLAYCOUNT_KEY), 10) || 0;
+    } catch(e){ return 0; }
+  }
+
+  function incrementPlayCount(){
+    try {
+      localStorage.setItem(PLAYCOUNT_KEY, String(getPlayCount() + 1));
+    } catch(e){ /* ローカルストレージが使えない環境ではあきらめる */ }
+  }
+
+  function serializeState(){
+    return {
+      v: 1,
+      playerName,
+      selectedHeroineId,
+      dayCount,
+      actionCount,
+      visited: [...visited],
+      visitCounts,
+      slotSeen,
+      repeatCounts,
+      creatureEncounterCounts,
+      hotaruGoneShown,
+      tamakiHotaruEpisodeShown,
+      tamakiHotaruGoneStageShown,
+      tamakiTenboSpecialShown,
+      tamakiChikurinSpecialShown,
+      tamakiObaachanSpecialShown,
+      tamakiObaachanFollowupShown,
+      tamakiKeiryuSpecialShown,
+      tamakiDagashiSpecialShown,
+      tamakiEkiSpecialShown,
+      tamakiJinjaSpecialShown,
+      tamakiBbqDone,
+      tamakiMatsuriDone,
+      tamakiReflectionShown
+    };
+  }
+
+  function saveGame(){
+    // ヒロイン未選択（タイトル/ヒロイン選択画面）の間は、保存対象になる進行状況がまだない。
+    if (!selectedHeroineId) return;
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(serializeState()));
+    } catch(e){ /* 容量オーバー等は静かに諦める。ゲーム進行自体は止めない */ }
+  }
+
+  function loadSave(){
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch(e){ return null; }
+  }
+
+  function hasSave(){
+    return !!loadSave();
+  }
+
+  function clearSave(){
+    try { localStorage.removeItem(SAVE_KEY); } catch(e){}
+  }
+
+  function applySaveState(state){
+    playerName = state.playerName || "ハルト";
+    selectedHeroineId = state.selectedHeroineId || null;
+    dayCount = state.dayCount || 3;
+    actionCount = state.actionCount || 0;
+    visited.clear();
+    (state.visited || []).forEach(id => visited.add(id));
+    visitCounts = state.visitCounts || {};
+    slotSeen = state.slotSeen || {};
+    repeatCounts = state.repeatCounts || {};
+    creatureEncounterCounts = state.creatureEncounterCounts || {};
+    hotaruGoneShown = state.hotaruGoneShown || {};
+    tamakiHotaruEpisodeShown = !!state.tamakiHotaruEpisodeShown;
+    tamakiHotaruGoneStageShown = !!state.tamakiHotaruGoneStageShown;
+    tamakiTenboSpecialShown = !!state.tamakiTenboSpecialShown;
+    tamakiChikurinSpecialShown = !!state.tamakiChikurinSpecialShown;
+    tamakiObaachanSpecialShown = !!state.tamakiObaachanSpecialShown;
+    tamakiObaachanFollowupShown = !!state.tamakiObaachanFollowupShown;
+    tamakiKeiryuSpecialShown = !!state.tamakiKeiryuSpecialShown;
+    tamakiDagashiSpecialShown = !!state.tamakiDagashiSpecialShown;
+    tamakiEkiSpecialShown = !!state.tamakiEkiSpecialShown;
+    tamakiJinjaSpecialShown = !!state.tamakiJinjaSpecialShown;
+    tamakiBbqDone = !!state.tamakiBbqDone;
+    tamakiMatsuriDone = !!state.tamakiMatsuriDone;
+    tamakiReflectionShown = state.tamakiReflectionShown || {};
+  }
+
+  function updateContinueUI(){
+    const count = getPlayCount();
+    if (count > 0){
+      playCountHint.textContent = `これまでのプレイ回数：${count}周`;
+      playCountHint.classList.remove("hidden");
+    } else {
+      playCountHint.classList.add("hidden");
+    }
+    const saveExists = hasSave();
+    continueBtn.classList.toggle("hidden", !saveExists);
+    overwriteHint.classList.toggle("hidden", !saveExists);
+  }
+
+  function continueGame(){
+    const state = loadSave();
+    if (!state) return;
+    applySaveState(state);
+    nameInput.value = playerName;
+    document.querySelectorAll(".hotspot").forEach(el => {
+      el.classList.toggle("visited", visited.has(el.dataset.id));
+    });
+    titleScreen.classList.add("hidden");
+    heroineScreen.classList.add("hidden");
+    enterMap();
+  }
+
+  continueBtn.addEventListener("click", continueGame);
+
+  // 「はじめから」「タイトルへ戻る」共通の進行状況リセット処理。
+  function resetGameProgress(){
+    visited.clear();
+    document.querySelectorAll(".hotspot.visited").forEach(el => el.classList.remove("visited"));
+    tamakiMatsuriDone = false;
+    dayCount = 3;
+    visitCounts = {};
+    slotSeen = {};
+    repeatCounts = {};
+    creatureEncounterCounts = {};
+    hotaruGoneShown = {};
+    tamakiHotaruEpisodeShown = false;
+    tamakiHotaruGoneStageShown = false;
+    tamakiTenboSpecialShown = false;
+    tamakiChikurinSpecialShown = false;
+    tamakiObaachanSpecialShown = false;
+    tamakiObaachanFollowupShown = false;
+    tamakiKeiryuSpecialShown = false;
+    tamakiDagashiSpecialShown = false;
+    tamakiEkiSpecialShown = false;
+    tamakiJinjaSpecialShown = false;
+    tamakiBbqDone = false;
+    tamakiReflectionShown = {};
+    actionCount = 0;
+    openLocId = null;
+    sceneBusy = false;
+    selectedHeroineId = null;
+    startGameBtn.disabled = true;
+    [...heroineListEl.children].forEach(card => card.classList.remove("selected"));
+  }
+
+  function backToHeroineSelect(){
+    mapScreen.classList.add("hidden");
+    topbar.classList.add("hidden");
+    mapFooter.classList.add("hidden");
+    backToSelectBtn.classList.add("hidden");
+    prologueScreen.classList.add("hidden");
+    sceneScreen.classList.remove("active");
+
+    // 1周（夏祭りエンドまで）を終えての「はじめから」なので、周回数を記録してから保存データは消す。
+    incrementPlayCount();
+    clearSave();
+    resetGameProgress();
+
+    heroineScreen.classList.remove("hidden");
+  }
+
+  backToSelectBtn.addEventListener("click", backToHeroineSelect);
+
+  // 夏祭りエンド後の「東京へ戻る（タイトルへ戻る）」。ここが実質のクリア地点なので、
+  // 周回数のカウントもここで行い、地図を経由せず直接タイトルまで戻す。
+  function finishTamakiRoute(){
+    sceneBusy = false;
+    mapScreen.classList.add("hidden");
+    topbar.classList.add("hidden");
+    mapFooter.classList.add("hidden");
+    backToSelectBtn.classList.add("hidden");
+    prologueScreen.classList.add("hidden");
+    sceneScreen.classList.remove("active");
+    heroineScreen.classList.add("hidden");
+
+    incrementPlayCount();
+    clearSave();
+    resetGameProgress();
+
+    titleScreen.classList.remove("hidden");
+    updateContinueUI();
+  }
+
+  function buildPlaceholderBeats(){
+    const heroine = HEROINES.find(h => h.id === selectedHeroineId) || HEROINES[0];
+    return [
+      { bg:"eki", sprite:false,
+        text:`${playerName}と${heroine.name}の物語は、まだ書かれていない。` },
+      { bg:"eki", sprite:false, end:true, ctaLabel:"マップから探索する",
+        text:"素材は揃ったので、エピソードはこれから――ひとまず、地図を眺めに行こう。" }
+    ];
+  }
+
+  function buildTamakiBeats(){
+    const heroine = HEROINES.find(h => h.id === "tamaki");
+    const h = heroine.name;
+    return [
+      { bg:"tamakiHallway", sprite:true, spriteOverride:"tamakiUniform", emphasis:true,
+        text:"すれ違いざま、ふわりと良い匂いがして、柄にもなく、ドキッとした。" },
+      { bg:"tamakiHallway", sprite:true, spriteOverride:"tamakiUniform", emphasis:true,
+        text:`「学園一の美少女」――そう呼ばれる${h}と、${playerName}が言葉を交わしたことは、数えるほどしかない。` },
+      { bg:"tamakiHallway", sprite:true, spriteOverride:"tamakiUniform", emphasis:true,
+        text:"廊下を歩く姿さえ、隙がなかった。都会の空気をそのまま連れてきたような、近寄りがたい横顔だった。" },
+      { bg:"eki", sprite:false,
+        text:"そんな彼女と、まさかこんな場所で再会するとは思わなかった。" },
+      { bg:"eki", sprite:true, speaker:h,
+        text:"「……は？　なんでいるの？」" },
+      { bg:"eki", sprite:true, speaker:playerName, player:true,
+        text:"「……夜宮さん？　こっちこそ聞きたいんだけど」" },
+      { bg:"eki", sprite:true, speaker:h,
+        text:"「……知らない。偶然でしょ、こんなの」" },
+      { bg:"eki", sprite:true,
+        text:"スマホの画面から、目を離さないまま。ふと、彼女の指が止まる。" },
+      { bg:"eki", sprite:true,
+        text:"アンテナの表示が、静かに「圏外」へと変わっていた。" },
+      { bg:"eki", sprite:true, speaker:h,
+        text:"「……は？」" },
+      { bg:"eki", sprite:true,
+        text:"珍しく、動揺した声だった。都会の便利さという鎧を、彼女は初めて剥がされたようだった。" },
+      { bg:"obaachan", sprite:true,
+        text:"迎えに来ていた祖母同士が、当然のように顔を見合わせて笑う。\n「あら、やっぱり隣同士だったのねぇ」" },
+      { bg:"obaachan", sprite:true, speaker:h,
+        text:"「……隣。ふうん」" },
+      { bg:"obaachan", sprite:true,
+        text:"そっけない相槌だった。でも、その目は、ほんの少しだけこちらを見ていた気がした。" },
+      { bg:"obaachan", sprite:true,
+        text:"圏外の夏は、彼女にとってただの不便でしかない――はずだった。少なくとも、今のところは。" }
+    ];
+  }
+
+  function buildTamakiNameCallBeats(){
+    const heroine = HEROINES.find(h => h.id === "tamaki");
+    const h = heroine.name;
+    return [
+      { bg:"obaachan", sprite:true,
+        text:"祖母たちはすっかり意気投合し、勝手にお茶の準備を始めていた。取り残された二人は、どうにも気まずい沈黙に包まれる。" },
+      { bg:"obaachan", sprite:true,
+        text:"「ほら、あんたたち、そんな他人行儀にしてないで、ちゃんと自己紹介でもしなさいよ」\nおばあちゃんが、笑いながら茶々を入れてくる。" },
+      { bg:"obaachan", sprite:true, speaker:h,
+        text:"「……別に、他人行儀もなにも」" },
+      { bg:"obaachan", sprite:true,
+        text:"「隣同士なんでしょ？　名前で呼び合った方が、私たちも助かるんだけどねぇ」\nもう一人のおばあちゃんが、追い打ちをかける。" },
+      { bg:"obaachan", sprite:true,
+        text:"環はスマホをポケットにしまい、ちらりとこちらを見た。" },
+      { bg:"obaachan", sprite:true, speaker:h,
+        text:"「……それ、今ここで決めること？」" },
+      { bg:"obaachan", sprite:true, speaker:playerName, player:true,
+        text:"「決めておいた方が、後々ラクだと思う」" },
+      { bg:"obaachan", sprite:true,
+        text:"環は少し考える素振りを見せてから、小さくため息をついた。" },
+      { bg:"obaachan", sprite:true, speaker:h,
+        text:"「わかった。……じゃあ、名前でいい。夜宮って呼ばれるの、ちょっと堅苦しいと思ってたし」" },
+      { bg:"obaachan", sprite:true, speaker:h,
+        text:"「……なに、変な顔して」" },
+      { bg:"obaachan", sprite:true, speaker:playerName, player:true,
+        text:"「いや、環って呼んでいいのかと思って、地味に緊張してる」" },
+      { bg:"obaachan", sprite:true, speaker:h,
+        text:"「今更？　ここまで来て、それ？」" },
+      { bg:"obaachan", sprite:true,
+        text:"呆れたような声だったが、口元はほんの少しだけ緩んでいた。" },
+      { bg:"obaachan", sprite:true, speaker:h,
+        text:`「……${playerName}、でいいよね？　私も、呼び方変えるから」` },
+      { bg:"obaachan", sprite:true,
+        text:"名前を呼ばれただけなのに、想像以上に落ち着かない気分になった。" },
+      { bg:"obaachan", sprite:true,
+        text:"祖母たちは、してやったりという顔で、お茶を差し出してくる。「ほら、これで一件落着ね」" },
+      { bg:"obaachan", sprite:true, speaker:h,
+        text:"「……一件落着って言葉、大袈裟すぎ」" },
+      { bg:"obaachan", sprite:true, spriteOverride:"tamakiCasualDHappy", end:true, ctaLabel:"地図へ戻る",
+        text:"そう言いながらも、環は湯呑みを受け取り、初めて少しだけ気を抜いた顔を見せた。" }
+    ];
+  }
+
+  function startGame(){
+    if (!selectedHeroineId) return;
+    heroineScreen.classList.add("hidden");
+    prologueScreen.classList.remove("hidden");
+    prologueScreen.classList.toggle("theme-cool", selectedHeroineId === "tamaki");
+    if (selectedHeroineId === "tamaki"){
+      playSequence(buildTamakiBeats().concat(buildTamakiNameCallBeats()), () => enterMap("8月3日・圏外3日目"));
+    } else {
+      playSequence(buildPlaceholderBeats(), enterMap);
+    }
+  }
+
+  toHeroineBtn.addEventListener("click", goToHeroineScreen);
+  backToTitleBtn.addEventListener("click", goToTitleScreen);
+  startGameBtn.addEventListener("click", startGame);
+  nameInput.addEventListener("keydown", e => {
+    if (e.key === "Enter") goToHeroineScreen();
+  });
+
+  buildHeroineList();
+
+  /* ============ プロローグ（アドベンチャーログ） ============ */
+  const prologueScreen = document.getElementById("prologueScreen");
+  const proBg     = document.getElementById("proBg");
+  const proSprite = document.getElementById("proSprite");
+  const proName   = document.getElementById("proName");
+  const proBox    = document.getElementById("proBox");
+  const proText   = document.getElementById("proText");
+  const proNext   = document.getElementById("proNext");
+  const proCta    = document.getElementById("proCta");
+  const proChoices= document.getElementById("proChoices");
+  const proSkip   = document.getElementById("proSkip");
+  const proFaceInset = document.getElementById("proFaceInset");
+
+  let proBeats = [];
+  let proIndex = 0;
+  let proCurrentBg = "";
+  let proCurrentSprite = "";
+  let proOnEnd = null;
+  let tamakiMatsuriDone = false;
+  let openLocId = null;
+  // マップ上のホットスポットを素早く連打（ダブルタップ）した時、1回の操作なのに
+  // openScene()が2回走ってadvanceTime()が2回呼ばれてしまう（＝行動スタミナの軸がズレる）
+  // のを防ぐためのロック。あるシーンに入ってから、マップに戻る（enterMap/finishTamakiRoute）
+  // までの間はtrueにしておき、その間のopenScene()呼び出しは無視する。
+  let sceneBusy = false;
+  let dayCount = 3;
+  let visitCounts = {};
+  let slotSeen = {}; // 場所ごとに、その日の行動枠(0=1枠目/1=2枠目/2=夜枠)を経験済みか。枠単位で初回/繰り返しを判定する。
+  // 場所ごとの「repeat配列を実際に使った回数」専用カウンタ。
+  // visitCounts（総訪問回数）をそのままrepeatの添字に使うと、3枠すべての初回分（1〜3）を
+  // 消費した時点で最初のrepeatが4回目換算になり、配列の最後の要素に一気に飛んで
+  // それ以降ずっと固定されてしまう。repeatを実際に使った回数だけを別で数える。
+  let repeatCounts = {};
+  // 生き物遭遇イベント（CREATURE_ENCOUNTERS）が場所ごとに何回実際に発生したか。
+  // 同じ場所で同じ生き物に繰り返し出会っても、毎回同じ台詞にならないよう、
+  // このカウンタでdesc/early/lateの配列内バリエーションを進行させる。
+  let creatureEncounterCounts = {};
+  let hotaruGoneShown = {};
+  let tamakiHotaruEpisodeShown = false;
+  let tamakiHotaruGoneStageShown = false;
+  let tamakiTenboSpecialShown = false;
+  let tamakiChikurinSpecialShown = false;
+  let tamakiObaachanSpecialShown = false;
+  let tamakiObaachanFollowupShown = false;
+  let tamakiKeiryuSpecialShown = false;
+  let tamakiDagashiSpecialShown = false;
+  let tamakiEkiSpecialShown = false;
+  let tamakiJinjaSpecialShown = false;
+  let tamakiBbqDone = false;
+  let tamakiReflectionShown = {};
+  let actionCount = 0;
+  const HOTARU_LAST_DAY = 7;
+  const TAMAKI_BBQ_FORCE_DAY = 10; // この日を過ぎたら、どこをタップしても強制的に庭バーベキューイベントへ
+  const TAMAKI_REFLECTION_DAY = 20; // この日以降、各ロケーションで一度だけ「夏を振り返る」一言イベントが解禁される
+  const TAMAKI_MATSURI_FORCE_DAY = 21; // この日を過ぎたら、どこをタップしても強制的に夏祭りイベントへ。振り返り期間は実質3アクション分だけなので、1周で全部は回りきれない
+  const TAMAKI_MATSURI_DAY = 31; // 夏祭りが発火した瞬間、dayCountはこの値に固定される（＝夏祭りは常に8月31日の出来事として扱う）
+  const ACTIONS_PER_DAY = 3;
+
+  function buildTamakiBbqBeats(){
+    const heroine = HEROINES.find(h => h.id === "tamaki");
+    const h = heroine.name;
+    return [
+      { bg:"obaachan", sprite:false,
+        text:"「今日は庭でバーベキューするから、二人とも手伝いなさいな」\n祖母同士が、当然のように話をまとめていた。" },
+      { bg:"obaachan", sprite:true, speaker:h,
+        text:"「……なんで、隣同士だとこうなるの」\n呆れたようにため息をつきながらも、環はちゃんとエプロンを着けていた。" },
+      { bg:"obaachan", sprite:true,
+        text:"炭火の匂いと、祖母たちの賑やかな笑い声。網の上で肉の焼ける音が、夕方の庭に広がっていく。" },
+      { bg:"obaachan", sprite:true, speaker:h,
+        text:"「焦げる。……ほら、そっちの、返して」" },
+      { bg:"obaachan", sprite:true, speaker:playerName, player:true,
+        text:"「了解、環監督」" },
+      { bg:"obaachan", sprite:true, speaker:h,
+        text:`「監督って……まあ、否定はしない、けど。${playerName}こそ、火加減下手すぎ」` },
+      { bg:"obaachan", sprite:true,
+        text:"網の端では、肉に混じって、串に刺さった川魚がチリチリと音を立てていた。皮がぱりっと焦げて、脂の匂いが強くなる。" },
+      { bg:"obaachan", sprite:true,
+        text:"「それ、ヤマメ。じいちゃんが、朝早くに川で釣ってきたのよ」\nおばあちゃんが、得意げに教えてくれた。" },
+      { bg:"obaachan", sprite:true, speaker:h,
+        text:"「魚を焼くの、自分でやるの初めてなんだけど……なんか、良いね」" },
+      { bg:"obaachan", sprite:true,
+        text:"串をくるりと回しながら、環は焦げ目のつき具合を、真剣な顔で覗き込んでいた。" },
+      { bg:"obaachanNight", sprite:true,
+        text:"お腹がいっぱいになった頃、祖母たちは「若い子だけで、ゆっくりしなさい」と、あっさり家の中へ引っ込んでしまった。" },
+      { bg:"obaachanNight", sprite:true, speaker:h,
+        text:"「……気を利かせたつもりなんだろうけど、あからさま過ぎるでしょ」" },
+      { bg:"obaachanNight", sprite:true,
+        text:"そう言いつつ、環は縁側の隅から、袋に入った線香花火を取り出した。" },
+      { bg:"obaachanNight", sprite:true, speaker:h,
+        text:"「一応、買っておいたんだけど。……付き合う？」" },
+      { bg:"obaachanNight", sprite:true,
+        text:"火をつけると、小さな火球が、じわりと橙色に膨らんでいく。" },
+      { bg:"obaachanNight", sprite:true, speaker:h,
+        text:"「……落ちる瞬間まで、目、離さないで」" },
+      { bg:"obaachanNight", sprite:true,
+        text:"パチ、パチ、と静かな音を立てながら、火花が二人の間で揺れていた。" },
+      { bg:"obaachanNight", sprite:true,
+        text:"肩が触れ合うほどの距離で、環の匂いがふわりと風に乗る。心臓が、少しだけうるさくなった。" },
+      { bg:"obaachanNight", sprite:true,
+        text:"隣同士でなければ、きっと一生近づくことすらなかった相手。その距離感に、まだ実感が追いついていなかった。" },
+      { bg:"obaachanNight", sprite:true,
+        text:"見ててと言われたはずなのに、気づけば視線は火花ではなく、橙色に照らされた彼女の横顔に吸い寄せられていた。" },
+      { bg:"obaachanNight", sprite:true,
+        text:"伏せた睫毛の影、頬にちらつく光の粒、瞳の奥で小さく揺れる火の玉。その全部に、見惚れてしまっていた。" },
+      { bg:"obaachanNight", sprite:true, speaker:h,
+        text:"「……ちょっと。もう、見ててって言ったよね？」",
+        choices:[
+          { label:"ごめん、なんでもない",
+            beats:[
+              { bg:"obaachanNight", sprite:true, speaker:playerName, player:true,
+                text:"「ごめん、なんでもない」" },
+              { bg:"obaachanNight", sprite:true, speaker:h,
+                text:"「……ならいいけど。次、ちゃんと見ててよね」\nそっけない口調だったけど、そこまで怒ってはいなさそうだった。" }
+            ]
+          },
+          { label:"花火より、綺麗だったから",
+            beats:[
+              { bg:"obaachanNight", sprite:true, speaker:playerName, player:true,
+                text:"「花火より、綺麗だったから」" },
+              { bg:"obaachanNight", sprite:true, speaker:h,
+                text:"「……な、なに。人の顔じろじろ見て、失礼でしょ」\nそう言いながら、環は長い前髪をやたらと指で弄り、そわそわと視線を泳がせていた。" }
+            ]
+          },
+          { label:"見惚れてた、って言ったら怒る？",
+            beats:[
+              { bg:"obaachanNight", sprite:true, speaker:playerName, player:true,
+                text:"「見惚れてた、って言ったら怒る？」" },
+              { bg:"obaachanNight", sprite:true, speaker:h,
+                text:"「……な、なに。人の顔じろじろ見て、失礼でしょ」\nそう言いながら、環は長い前髪をやたらと指で弄り、そわそわと視線を泳がせていた。" }
+            ]
+          }
+        ]
+      },
+      { bg:"obaachanNight", sprite:true,
+        text:"花火よりよっぽど、目の前の反応の方が忙しなかった。" },
+      { bg:"obaachanNight", sprite:true, speaker:h,
+        text:"「……こういうの、悪くないね。派手じゃないのに、なんか、ちゃんと綺麗」" },
+      { bg:"obaachanNight", sprite:true,
+        text:"火球がぽとりと落ちて、線香花火が静かに燃え尽きる。けれど、庭の暗がりに残った余韻は、しばらく消えなかった。" },
+      { bg:"obaachanNight", sprite:true, spriteOverride:"tamakiCasualDHappy", end:true, ctaLabel:"地図へ戻る",
+        text:"隣同士だから、というだけでは説明のつかない距離感に、二人ともまだ気づかないふりをしていた。" }
+    ];
+  }
+
+  function buildTamakiMatsuriBeats(){
+    const heroine = HEROINES.find(h => h.id === "tamaki");
+    const h = heroine.name;
+    const REACT_LINE = "「ちょっと、何言ってるの!? ……ま、まあ、馬鹿にされるよりかは良いんだけど、ね？」";
+    return [
+      { bg:"obaachan", sprite:false,
+        text:"気づけば、夏休みも残りわずか。今日は――朝から様子のおかしい環に連れられて、おばあちゃん家を訪れていた。" },
+      { bg:"obaachan", sprite:false,
+        text:"「今日は特別な日だからね」\nそう言って、おばあちゃんが奥から取り出してきたのは、色あせた一着の浴衣だった。" },
+      { bg:"obaachan", sprite:false,
+        text:"しばらくの間、襖の向こうから、着付けに苦戦する環の小さな声が漏れ聞こえていた。" },
+      { bg:"obaachan", sprite:true, spriteOverride:"tamakiYukata",
+        text:"やがて襖が開くと、そこに立っていたのは、いつもの制服姿とはまるで別人の環だった。" },
+      { bg:"obaachan", sprite:true, spriteOverride:"tamakiYukata", speaker:h,
+        text:"「……どうかな？」\n慣れない浴衣に落ち着かなそうに視線を泳がせながら、環が聞いてくる。",
+        choices:[
+          { label:"似合っている",
+            beats:[
+              { bg:"obaachan", sprite:true, spriteOverride:"tamakiYukata", speaker:playerName, player:true,
+                text:"「似合ってる、と思う」" },
+              { bg:"obaachan", sprite:true, spriteOverride:"tamakiYukata", speaker:h,
+                text:"「……そう。なら、良かったわ」\n短くそう言うと、環はふいと視線を逸らした。" }
+            ]
+          },
+          { label:"可愛い",
+            beats:[
+              { bg:"obaachan", sprite:true, spriteOverride:"tamakiYukata", speaker:playerName, player:true,
+                text:"「可愛いと思う」" },
+              { bg:"obaachan", sprite:true, spriteOverride:"tamakiYukata", speaker:h,
+                text:REACT_LINE }
+            ]
+          },
+          { label:"好き",
+            beats:[
+              { bg:"obaachan", sprite:true, spriteOverride:"tamakiYukata", speaker:playerName, player:true,
+                text:"「好きだな、その恰好」" },
+              { bg:"obaachan", sprite:true, spriteOverride:"tamakiYukata", speaker:h,
+                text:REACT_LINE }
+            ]
+          }
+        ]
+      },
+      { bg:"obaachan", sprite:true, spriteOverride:"tamakiYukata",
+        text:"おばあちゃんが満足げに頷きながら、最後に帯の位置だけ整えてくれた。" },
+      { bg:"jinjaNight", sprite:true, spriteOverride:"tamakiYukata",
+        text:"境内に着く頃には、すっかり夜になっていた。参道に並ぶ提灯の灯りが、浴衣姿の彼女をいつも以上に大人びて見せていた。" },
+      { bg:"jinjaNight", sprite:true, spriteOverride:"tamakiYukata",
+        text:"花火が上がる。歓声に紛れて、隣から小さく息を呑む音が聞こえた。" },
+      { bg:"jinjaNight", sprite:true, spriteOverride:"tamakiYukata",
+        text:"浴衣越しにふわりと香る、いつもと違う匂い。肩が触れそうな距離に、心臓が急かされるように跳ねた。" },
+      { bg:"jinjaNight", sprite:true, spriteOverride:"tamakiYukata",
+        text:"「学園一の美少女」と噂される彼女の隣に立てる人間なんて、本来は数えるほどしかいないはずだった。今、その特等席にいるのは自分だった。" },
+      { bg:"jinjaNight", sprite:true, spriteOverride:"tamakiYukata", speaker:h,
+        text:"「……悪くない、夏」" },
+      { bg:"jinjaNight", sprite:true, spriteOverride:"tamakiYukata",
+        text:"都会の空気を纏っていた彼女の声から、初めて力が抜けているのがわかった。" },
+      { bg:"jinjaNight", sprite:true, spriteOverride:"tamakiYukata", speaker:h,
+        text:"「電波、まだ戻らないね」\nそう言いながら、ポケットのスマホを、取り出そうとはしなかった。" },
+      { bg:"jinjaNight", sprite:true, spriteOverride:"tamakiYukataHappy",
+        text:"圏外の夏は、彼女にとってただの不便でしかない――はずだった。けれど少なくとも今だけは、それでいいと思えた。" },
+      { bg:"jinjaNight", sprite:false,
+        text:"祭りの熱気も、線香花火の残り香も、気づけば全部、東京へ戻るバスの窓の外に流れていった。" },
+      { bg:"jinjaNight", sprite:false,
+        text:"戻った先でこの気持ちがどうなるのか、まだ何もわからない。それでも、圏外の夏の記憶だけは、きっと色褪せない。" },
+      { bg:"tamakiHallway", sprite:false,
+        text:"それから数日後。二学期が始まった、いつも通りのはずの学校の廊下。" },
+      { bg:"tamakiHallway", sprite:true, spriteOverride:"tamakiUniform", speaker:h,
+        text:"「あ……おはよ。学校で会うとか、なんか新鮮」" },
+      { bg:"tamakiHallway", sprite:true, spriteOverride:"tamakiUniform", speaker:h,
+        text:"「じゃあ、またね」" },
+      { bg:"tamakiHallway", sprite:false,
+        text:"それだけ言って、環はいつも通りの調子で、廊下の向こうへ歩いていった。" },
+      { bg:"tamakiHallway", sprite:false,
+        text:"――その帰り道、ポケットの中でスマホが震えた。" },
+      { bg:"tamakiHallway", sprite:false, notification:true, speaker:h,
+        text:"学校終わったらどこ行こうか？" },
+      { bg:"tamakiHallway", sprite:false,
+        text:"一緒にどこかへ行くのが、もう当たり前みたいになっている。そのことに気づいて、少しだけ笑った。" },
+      // ここから先は物語の地の文ではなく、プレイヤー本人への謝辞（メタな締めの一言）。
+      // 舞台をeki（物語の入り口だった駅）に戻すことで、本編と一線を引いている。
+      { bg:"eki", sprite:false, blue:true,
+        text:"二人の聖域は\nこれからも続いていく。" },
+      { bg:"eki", sprite:false,
+        text:"――ここまで、環との夏に付き合ってくれて、ありがとうございました。" },
+      { bg:"eki", sprite:false, end:true, ctaLabel:"タイトルへ戻る",
+        text:"また気が向いたら、電波の届かないこの町へ遊びに来てください。" }
+    ];
+  }
+
+  function buildTamakiHotaruBeats(){
+    const heroine = HEROINES.find(h => h.id === "tamaki");
+    const h = heroine.name;
+    return [
+      { bg:"hotaruNight", fireflies:true, sprite:false,
+        text:"小川沿いに漂う光の粒を、環はしばらく声もなく見つめていた。" },
+      { bg:"hotaruNight", fireflies:true, sprite:true,
+        text:"スマホを構えかけて、しかしすぐにその手を止めた。画面越しでは、あの淡い光は驚くほど頼りなく写った。" },
+      { bg:"hotaruNight", fireflies:true, sprite:true, speaker:h,
+        text:"「……無理。全然、撮れない」" },
+      { bg:"hotaruNight", fireflies:true, sprite:true, speaker:playerName, player:true,
+        text:"「そういうものだよ、たぶん」" },
+      { bg:"hotaruNight", fireflies:true, sprite:true, speaker:h,
+        text:"「……知ってる。知ってるけど」" },
+      { bg:"hotaruNight", fireflies:true, sprite:true,
+        text:"環はスマホをポケットにしまい、諦めたように、ただ光を目で追いはじめた。" },
+      { bg:"hotaruNight", fireflies:true, sprite:true, speaker:h,
+        text:"「蛍とか、実物で見るの、初めてかも」" },
+      { bg:"hotaruNight", fireflies:true, sprite:true, speaker:playerName, player:true,
+        text:"「意外。テレビとかでは見たことあるでしょ」" },
+      { bg:"hotaruNight", fireflies:true, sprite:true, speaker:h,
+        text:"「動画の中でならね。……本物は、光り方が全然違う」" },
+      { bg:"hotaruNight", fireflies:true, sprite:true,
+        text:"そこまで言って、環は少し言葉に詰まった。" },
+      { bg:"hotaruNight", fireflies:true, sprite:true, speaker:h,
+        text:"「小さい頃、一回だけ見に行く約束、してたことがあって」" },
+      { bg:"hotaruNight", fireflies:true, sprite:true, speaker:h,
+        text:"「結局、その日は行けなかった。……忙しいって、みんな」" },
+      { bg:"hotaruNight", fireflies:true, sprite:true,
+        text:"何気ない口調だったが、その「みんな」には、家族の顔がちらついているような気がした。" },
+      { bg:"hotaruNight", fireflies:true, sprite:true, speaker:playerName, player:true,
+        text:"「じゃあ、今日でようやく、約束果たせたね」" },
+      { bg:"hotaruNight", fireflies:true, sprite:true,
+        text:"環は目を丸くして、こちらを見た。" },
+      { bg:"hotaruNight", fireflies:true, sprite:true, speaker:h,
+        text:"「……そういう言い方、ずるくない？」" },
+      { bg:"hotaruNight", fireflies:true, sprite:true,
+        text:"そう言いながらも、目は逸れなかった。" },
+      { bg:"hotaruNight", fireflies:true, sprite:true,
+        text:"そのとき、一匹の蛍が、ふわりと環の手の甲に降り立った。" },
+      { bg:"hotaruNight", fireflies:true, sprite:true,
+        text:"環は、大袈裟なくらい体を硬くして、それを見つめた。" },
+      { bg:"hotaruNight", fireflies:true, sprite:true, speaker:h,
+        text:"「……動いたら、逃げる？」" },
+      { bg:"hotaruNight", fireflies:true, sprite:true, speaker:playerName, player:true,
+        text:"「たぶん。……しばらく、そのままで」" },
+      { bg:"hotaruNight", fireflies:true, sprite:true,
+        text:"顔を寄せ合うようにして蛍を覗き込むと、彼女の髪から石鹸みたいな甘い匂いがふわりと香った。心臓が、柄にもなく跳ねる。" },
+      { bg:"hotaruNight", fireflies:true, sprite:true,
+        text:"教室では誰も近づけない「学園一の美少女」。それが今、手を伸ばせば触れる距離にいる。この状況を、誰が信じるだろう。" },
+      { bg:"hotaruNight", fireflies:true, sprite:true,
+        text:"光が、彼女の手の上でゆっくりと点滅する。それだけのことなのに、時間の流れが少し遅くなった気がした。" },
+      { bg:"hotaruNight", fireflies:true, sprite:true,
+        text:"やがて蛍は、名残惜しむように飛び立っていった。" },
+      { bg:"hotaruNight", fireflies:true, sprite:true, speaker:h,
+        text:"「……今の、ちょっと良かったかも」" },
+      { bg:"hotaruNight", fireflies:true, sprite:true,
+        text:"素直すぎるその一言に、彼女自身が一番驚いた顔をしていた。" },
+      { bg:"hotaruNight", fireflies:true, sprite:true, speaker:h,
+        text:"「圏外なのに、今の一瞬だけは、ちゃんと繋がってた気がする」" },
+      { bg:"hotaruNight", fireflies:true, sprite:true, spriteOverride:"tamakiCasualDHappy", end:true, ctaLabel:"地図へ戻る",
+        text:"電波の届かないこの町で、環は自分の言葉で、初めて何かを「繋がった」と呼んだ。" }
+    ];
+  }
+
+  // 二度目以降の小川・用水路（昼枠で来た場合）。蛍だけでなく、田んぼや川そのものにも目を向けて、
+  // 訪れるたびに違う横顔が見られるようにした反復ステージ群。
+  // ここに来る枠(朝/昼/夜)は毎回変わりうるので、特定の訪問回数や時間経過を前提にした
+  // 言い回し（「二度目の」「前も思ったけど」等）は入れない。昼枠専用の内容として完結させる。
+  const TAMAKI_HOTARU_REPEAT_STAGES = [
+    [
+      { bg:"hotaruDay", fireflies:false, sprite:true,
+        text:"小川に着くと、田んぼの水面が風にゆっくり波打っていた。" },
+      { bg:"hotaruDay", fireflies:false, sprite:true, speaker:"h",
+        text:"「見て、あの田んぼ。水が張ってあると、空の色、そのまま映すんだね」" },
+      { bg:"hotaruDay", fireflies:false, sprite:true, speaker:playerName, player:true,
+        text:"「田んぼ、そんなにじっくり見たことなかった？」" },
+      { bg:"hotaruDay", fireflies:false, sprite:true, speaker:"h",
+        text:"「ないよ、そんなの。……東京だと、水面に空が映るとか、意識したこともなかった」" },
+      { bg:"hotaruDay", fireflies:false, sprite:true,
+        text:"用水路のふちにしゃがみこんで、環は流れる水をしばらく指先で追っていた。" },
+      { bg:"hotaruDay", fireflies:false, sprite:true, speaker:playerName, player:true,
+        text:"「触ってみれば？　思ったより冷たくて、気持ちいいよ」" },
+      { bg:"hotaruDay", fireflies:false, sprite:true, speaker:"h",
+        text:"「……いいの？　なんか、川って眺めるものであって、触るものじゃない気がしてた」" },
+      { bg:"hotaruDay", fireflies:false, sprite:true,
+        text:"言われてみれば、と思う。東京の川はいつも護岸のコンクリートと柵の向こうにあって、指を浸すという発想そのものが存在しなかった。" },
+      { bg:"hotaruDay", fireflies:false, sprite:true,
+        text:"環は恐る恐る手を伸ばし、水面に指先を沈めた。ひやりとした感触に、小さく肩が跳ねる。" },
+      { bg:"hotaruDay", fireflies:false, sprite:true, speaker:"h",
+        text:"「……つめたい。それに、澄んでる。東京の川って、正直、触ろうなんて一度も思ったことなかった」" },
+      { bg:"hotaruDay", fireflies:false, sprite:true, speaker:"h",
+        text:"「近くにあるのに、遠いっていうか。……柵の向こうの、汚れた景色の一部、みたいな」" },
+      { bg:"hotaruDay", fireflies:false, sprite:true,
+        text:"環は両手ですくった水を、日の光に透かすように眺めた。指の隙間からこぼれる雫が、やけに眩しく見えた。" },
+      { bg:"hotaruDay", fireflies:false, sprite:true, speaker:"h",
+        text:"「水に触るのが楽しいとか、ちょっと変だよね、自分でも」" },
+      { bg:"hotaruDay", fireflies:false, sprite:true,
+        text:"けれど本当に変なのは、これまで水に触れたことすらなかった十六年間の方だったのかもしれない。" },
+      { bg:"hotaruDay", fireflies:false, sprite:true, speaker:"h",
+        text:"「この水、田んぼに入っていくんでしょ？　……なんか、律儀だね」" },
+      { bg:"hotaruDay", fireflies:false, sprite:true, end:true, ctaLabel:"地図へ戻る", speaker:"h",
+        text:"「……蛍がいなくても、こういう時間も、案外悪くないかもね」" }
+    ],
+    [
+      { bg:"hotaruDay", fireflies:false, sprite:true,
+        text:"田んぼの稲は、日を追うごとに確実に背を伸ばしていた。" },
+      { bg:"hotaruDay", fireflies:false, sprite:true, speaker:"h",
+        text:"「あ、トンボ。……あれって、稲が育つと増えるんだっけ」" },
+      { bg:"hotaruDay", fireflies:false, sprite:true, speaker:playerName, player:true,
+        text:"「詳しいね、いつのまに」" },
+      { bg:"hotaruDay", fireflies:false, sprite:true, speaker:"h",
+        text:"「……おばあちゃんが、教えてくれただけ。別に興味持ったとかじゃないから」" },
+      { bg:"hotaruDay", fireflies:false, sprite:true,
+        text:"早口の否定とは裏腹に、環の目はしっかりトンボの群れを追いかけていた。" },
+      { bg:"hotaruDay", fireflies:false, sprite:true,
+        text:"用水路の水音に混じって、田んぼの奥でカエルが控えめに鳴き始めた。" },
+      { bg:"hotaruDay", fireflies:false, sprite:true, end:true, ctaLabel:"地図へ戻る", speaker:"h",
+        text:"「……夏の音って、蝉だけじゃないんだね。ここに来るまで、知らなかった」" }
+    ],
+    [
+      { bg:"hotaruDay", fireflies:false, sprite:true,
+        text:"何度目かの用水路。すっかり通い慣れた道を、環はもう迷わずに歩いた。" },
+      { bg:"hotaruDay", fireflies:false, sprite:true,
+        text:"水面を覗き込むと、小さな魚影が数匹、群れて泳いでいるのが見えた。" },
+      { bg:"hotaruDay", fireflies:false, sprite:true, speaker:"h",
+        text:"「あの魚、名前とかあるのかな。……別に、捕まえたいとかじゃないけど」" },
+      { bg:"hotaruDay", fireflies:false, sprite:true, speaker:playerName, player:true,
+        text:"「捕まえたそうな顔してるけど」" },
+      { bg:"hotaruDay", fireflies:false, sprite:true, speaker:"h",
+        text:"「……してない」" },
+      { bg:"hotaruDay", fireflies:false, sprite:true,
+        text:"そう言いつつ、環はしゃがんだまま、水面から目を離さなかった。風向きが変わり、彼女の髪から石鹸みたいな匂いがふわりと香った。" },
+      { bg:"hotaruDay", fireflies:false, sprite:true,
+        text:"学園一の美少女が、こんな無防備な横顔で用水路の魚を眺めている。教室の誰も、たぶん想像できない光景だった。" },
+      { bg:"hotaruDay", fireflies:false, sprite:true, end:true, ctaLabel:"地図へ戻る", speaker:"h",
+        text:"「……ここ、蛍がいなくても、結構好きな場所になったかも」" }
+    ],
+    [
+      { bg:"hotaruDay", fireflies:false, sprite:true,
+        text:"もう数えるのをやめるくらい、二人にとって当たり前の場所になった用水路。" },
+      { bg:"hotaruDay", fireflies:false, sprite:true,
+        text:"環は挨拶でもするように、しゃがんでそのまま水に手をひたした。あの日の戸惑いは、もうどこにもなかった。" },
+      { bg:"hotaruDay", fireflies:false, sprite:true, speaker:"h",
+        text:"「田んぼも、川も、蛍も。……なんか全部まとめて、この町の匂いって感じがする」" },
+      { bg:"hotaruDay", fireflies:false, sprite:true, speaker:playerName, player:true,
+        text:"「東京に帰ったら、恋しくなりそう？」" },
+      { bg:"hotaruDay", fireflies:false, sprite:true, speaker:"h",
+        text:"「……たぶんね。あなたごと、セットで」" },
+      { bg:"hotaruDay", fireflies:false, sprite:true, end:true, ctaLabel:"地図へ戻る",
+        text:"用水路の水音は、来た日とまるで変わらないのに、そこに立つ二人の距離は、もう最初とは違っていた。" }
+    ]
+  ];
+
+  // 二度目以降の小川・用水路で、たまたま夜枠に当たった場合の反復ステージ群。
+  // 蛍のシーズン中（HOTARU_LAST_DAYまで）にだけ使う。「何度目か」は明言せず、
+  // 純粋に「また蛍を見に来た夜」として、その場限りで成立する内容にする。
+  const TAMAKI_HOTARU_NIGHT_REPEAT_STAGES = [
+    [
+      { text:"また蛍を見に来た夜、光の粒はあの日と変わらず川面を漂っていた。" },
+      { text:"「……何回見ても、これは見飽きないかも」", speaker:"h" },
+      { text:"隣に座る距離は、初めての夜よりずっと近かった。", end:true }
+    ],
+    [
+      { text:"蛍を目で追ううちに、環はいつのまにか隣にぴったり寄っていた。" },
+      { text:"「……今日の方が、数多い気がする」", speaker:"h" },
+      { text:"「気のせいじゃない？」", speaker:playerName, player:true },
+      { text:"「気のせいでいいから、否定しないで」", speaker:"h" },
+      { text:"珍しく子供っぽいその言い分に、思わず笑いそうになった。", end:true }
+    ],
+    [
+      { text:"光の粒が水面すれすれを漂うのを、環はしゃがみこんでじっと目で追っていた。" },
+      { text:"「捕まえたいわけじゃ、ないんだけど」", speaker:"h" },
+      { text:"言い訳のような呟きのわりに、視線は一匹の蛍から離れなかった。", end:true }
+    ]
+  ];
+
+  // 蛍は夜枠でしか出現しないが、それを二人が事前に知っている体で喋らせると
+  // 「たまたま居合わせた特別感」が薄れるので、昼枠の空振りは蛍に一切触れない、
+  // ただの何でもない小川の時間として描く。本編（buildTamakiHotaruBeats）は消費しない。
+  const TAMAKI_HOTARU_DAY_TEASE_STAGES = [
+    [
+      { bg:"hotaruDay", fireflies:false, sprite:true,
+        text:"昼の小川は、ただのどかな水の流れがあるだけだった。" },
+      { bg:"hotaruDay", fireflies:false, sprite:true, speaker:"h",
+        text:"「……特に、何もないね、ここ」" },
+      { bg:"hotaruDay", fireflies:false, sprite:true, speaker:playerName, player:true,
+        text:"「田んぼと水路だけだからね」" },
+      { bg:"hotaruDay", fireflies:false, sprite:true, speaker:"h",
+        text:"「静かなのは、嫌いじゃないけど」", end:true, ctaLabel:"地図へ戻る" }
+    ],
+    [
+      { bg:"hotaruDay", fireflies:false, sprite:true,
+        text:"田んぼの上を、トンボが低く飛び交っていた。日差しはまだ強い。" },
+      { bg:"hotaruDay", fireflies:false, sprite:true, speaker:"h",
+        text:"「あのトンボ、さっきからずっと同じところ飛んでる」" },
+      { bg:"hotaruDay", fireflies:false, sprite:true, speaker:playerName, player:true,
+        text:"「縄張りとかあるのかもね」" },
+      { bg:"hotaruDay", fireflies:false, sprite:true, speaker:"h",
+        text:"「……虫にも縄張りとか、あるんだ」", end:true, ctaLabel:"地図へ戻る" }
+    ],
+    [
+      { bg:"hotaruDay", fireflies:false, sprite:true,
+        text:"用水路のふちにしゃがんで、環はしばらく水面を眺めていた。" },
+      { bg:"hotaruDay", fireflies:false, sprite:true, speaker:"h",
+        text:"「この水、田んぼまで続いてるんだよね」" },
+      { bg:"hotaruDay", fireflies:false, sprite:true, speaker:playerName, player:true,
+        text:"「そうみたいだね」" },
+      { bg:"hotaruDay", fireflies:false, sprite:true, speaker:"h",
+        text:"「……律儀だな、水」", end:true, ctaLabel:"地図へ戻る" }
+    ]
+  ];
+
+  function buildTamakiHotaruDaytimeTeaseBeats(){
+    const idx = Math.min(visitCounts.hotaruDayTease || 0, TAMAKI_HOTARU_DAY_TEASE_STAGES.length - 1);
+    visitCounts.hotaruDayTease = (visitCounts.hotaruDayTease || 0) + 1;
+    const heroine = HEROINES.find(h => h.id === "tamaki");
+    const h = heroine.name;
+    return TAMAKI_HOTARU_DAY_TEASE_STAGES[idx].map(entry => ({
+      ...entry,
+      speaker: entry.speaker === "h" ? h : entry.speaker
+    }));
+  }
+
+  function buildTamakiHotaruRepeatBeats(slot){
+    // 蛍のシーズンが明けたら、その切り替わりを一度だけ挟む（HOTARU_GONE_LINESを流用）。
+    if (dayCount > HOTARU_LAST_DAY && !tamakiHotaruGoneStageShown){
+      tamakiHotaruGoneStageShown = true;
+      return buildHotaruGoneBeats();
+    }
+    const heroine = HEROINES.find(h => h.id === "tamaki");
+    const h = heroine.name;
+    // 2回目以降の来訪も、実際に来た枠が朝/昼か夜かで内容を分ける
+    // （枠は毎回変わりうるので、昼枠専用の内容をそのまま夜に出すと矛盾する）。
+    // 枠は呼び出し元でadvanceTime()前に確定させた値をslotで受け取る。ここでcurrentTimeSlot()を
+    // 直接呼ぶと、呼び出し元が既にadvanceTime()を済ませた後なので「次の枠」を見てしまい、
+    // 実際にタップした枠と表示内容がズレる（例：2枠目のタップなのに夜の内容が出る）バグになる。
+    if (slot === 2){
+      const idx = Math.min(visitCounts.hotaruNightRepeat || 0, TAMAKI_HOTARU_NIGHT_REPEAT_STAGES.length - 1);
+      visitCounts.hotaruNightRepeat = (visitCounts.hotaruNightRepeat || 0) + 1;
+      return TAMAKI_HOTARU_NIGHT_REPEAT_STAGES[idx].map(entry => ({
+        bg:"hotaruNight", fireflies:true, sprite:true,
+        ...entry,
+        speaker: entry.speaker === "h" ? h : entry.speaker
+      }));
+    }
+    const idx = Math.min(visitCounts.hotaru || 0, TAMAKI_HOTARU_REPEAT_STAGES.length - 1);
+    visitCounts.hotaru = (visitCounts.hotaru || 0) + 1;
+    return TAMAKI_HOTARU_REPEAT_STAGES[idx].map(entry => ({
+      ...entry,
+      speaker: entry.speaker === "h" ? h : entry.speaker
+    }));
+  }
+
+  function buildTamakiHotaruReflectionBeats(){
+    const heroine = HEROINES.find(h => h.id === "tamaki");
+    const h = heroine.name;
+    return [
+      { bg:"hotaruNight", fireflies:false, sprite:true,
+        text:"用水路のふちに立つと、あの夜、初めて蛍を見た日のことを、ふと思い出す。" },
+      { bg:"hotaruNight", fireflies:false, sprite:true, speaker:h,
+        text:"「そういえば、小さい頃に果たせなかった約束、ここで果たしたんだったね」" },
+      { bg:"hotaruNight", fireflies:false, sprite:true, speaker:playerName, player:true,
+        text:"「覚えてたんだ」" },
+      { bg:"hotaruNight", fireflies:false, sprite:true, speaker:h,
+        text:"「忘れるわけないでしょ、あんなの。……手の甲に蛍とか、そうそうない」" },
+      { bg:"hotaruNight", fireflies:false, sprite:true,
+        text:"もう蛍のいない用水路を眺めながらも、環の横顔にはあの夜の柔らかさが、確かに残っていた。" },
+      { bg:"hotaruNight", fireflies:false, sprite:true, end:true, ctaLabel:"地図へ戻る", speaker:h,
+        text:"「季節が変わっても、あの夜のことだけは、ちゃんと残ってる気がする」" }
+    ];
+  }
+
+  function buildTamakiTenboSpecialBeats(){
+    const heroine = HEROINES.find(h => h.id === "tamaki");
+    const h = heroine.name;
+    return [
+      // 夜枠(3枠目)でのみ発生するイベントなので、日没描写は不要。
+      { bg:"tenboNight", fireflies:false, sprite:true,
+        text:"10日目を過ぎた頃には、展望台で並んで座ることにも、すっかり慣れていた。" },
+      { bg:"tenboNight", sprite:true,
+        text:"夜風が心地よく、いつもより静かな時間が流れていた。" },
+      { bg:"tenboNight", sprite:true, speaker:h,
+        text:"「……眠い」" },
+      { bg:"tenboNight", sprite:true, speaker:playerName, player:true,
+        text:"「もう寝る時間？」" },
+      { bg:"tenboNight", sprite:true, speaker:h,
+        text:"「違う。……ただ、こういう時間がずっと続けばいいのにって思っただけ」" },
+      { bg:"tenboNight", sprite:true,
+        text:"そう言った直後、彼女の頭が、こつんと肩に寄りかかってきた。" },
+      { bg:"tenboNight", sprite:true, speaker:playerName, player:true,
+        text:"「……環？」" },
+      { bg:"tenboNight", sprite:true, speaker:h,
+        text:`「少しだけ。……${playerName}は、文句ある？」` },
+      { bg:"tenboNight", sprite:true,
+        text:"文句なんてあるはずもなく、ただ黙って、その重みを受け止めた。" },
+      { bg:"tenboNight", sprite:true,
+        text:"彼女の呼吸が、少しずつ穏やかになっていく。" },
+      { bg:"tenboNight", sprite:true, speaker:h,
+        text:"「……ねえ、このままでいいよね」" },
+      { bg:"tenboNight", sprite:true,
+        text:"確認するような、それでいて甘えるような声だった。" },
+      { bg:"tenboNight", sprite:true, speaker:playerName, player:true,
+        text:"「うん。いいよ」" },
+      { bg:"tenboNight", sprite:true,
+        text:"星空の下、二人分の沈黙が、これ以上なく心地よかった。" },
+      { bg:"tenboNight", sprite:true, spriteOverride:"tamakiCasualDHappy", end:true, ctaLabel:"地図へ戻る",
+        text:"圏外の夜は、いつの間にか、二人にとって一番安心できる場所になっていた。" }
+    ];
+  }
+
+  function buildTamakiChikurinSpecialBeats(){
+    const heroine = HEROINES.find(h => h.id === "tamaki");
+    const h = heroine.name;
+    return [
+      { bg:"chikurin", sprite:true,
+        text:"竹林の小道は、雨上がりで少しぬかるんでいた。" },
+      { bg:"chikurin", sprite:true,
+        text:"足元に気を取られていた環が、不意によろけた。" },
+      { bg:"chikurin", sprite:true, speaker:h,
+        text:"「……っと」" },
+      { bg:"chikurin", sprite:true,
+        text:"とっさに伸ばした手を、環がそのまま掴んだ。" },
+      { bg:"chikurin", sprite:true, speaker:playerName, player:true,
+        text:"「大丈夫？」" },
+      { bg:"chikurin", sprite:true, speaker:h,
+        text:"「……うん。ありがと」" },
+      { bg:"chikurin", sprite:true,
+        text:"礼を言いつつも、その手はすぐには離れなかった。" },
+      { bg:"chikurin", sprite:true, speaker:playerName, player:true,
+        text:"「……そろそろ、離した方が歩きやすいと思う」" },
+      { bg:"chikurin", sprite:true, speaker:h,
+        text:"「あ、ごめん」" },
+      { bg:"chikurin", sprite:true,
+        text:"慌てて離そうとした手を、今度はこちらが軽く握り返した。" },
+      { bg:"chikurin", sprite:true, speaker:h,
+        text:"「……何」" },
+      { bg:"chikurin", sprite:true, speaker:playerName, player:true,
+        text:"「ぬかるんでるから。念のため」" },
+      { bg:"chikurin", sprite:true, speaker:h,
+        text:"「……理由、下手すぎ」" },
+      { bg:"chikurin", sprite:true, speaker:h,
+        text:`「……${playerName}って、たまにそういう不器用なとこあるよね」` },
+      { bg:"chikurin", sprite:true,
+        text:"呆れたような声のわりに、握られた手を振り払う様子はなかった。" },
+      { bg:"chikurin", sprite:true, speaker:h,
+        text:"「……まあ、いいけど」" },
+      { bg:"chikurin", sprite:true, spriteOverride:"tamakiCasualDHappy", end:true, ctaLabel:"地図へ戻る",
+        text:"竹の隙間から差し込む光の中、二人分の足音だけが、ゆっくりと重なって響いていた。" }
+    ];
+  }
+
+  function buildTamakiObaachanSpecialBeats(){
+    const heroine = HEROINES.find(h => h.id === "tamaki");
+    const h = heroine.name;
+    return [
+      { bg:"obaachan", sprite:true,
+        text:"縁側に上がった瞬間、環は自然に「ただいま」と口にしていた。" },
+      { bg:"obaachan", sprite:true,
+        text:"言った本人が、一番驚いた顔をしていた。" },
+      { bg:"obaachan", sprite:true, speaker:h,
+        text:"「……今、なんて言った、私」" },
+      { bg:"obaachan", sprite:true, speaker:playerName, player:true,
+        text:"「ただいま、って」" },
+      { bg:"obaachan", sprite:true, speaker:h,
+        text:"「……なんで。ここ、自分の家じゃないのに」" },
+      { bg:"obaachan", sprite:true,
+        text:"誤魔化すように、環はそそくさと座布団に腰を下ろした。" },
+      { bg:"obaachan", sprite:true,
+        text:"おばあちゃんが、当然のように三人分のお茶を運んでくる。" },
+      { bg:"obaachan", sprite:true,
+        text:"「おかえりなさい」\nそう言われて、環はまた小さく固まった。" },
+      { bg:"obaachan", sprite:true, speaker:h,
+        text:"「……この家、変なの。放っておいてくれない」" },
+      { bg:"obaachan", sprite:true, speaker:playerName, player:true,
+        text:"「嫌？」" },
+      { bg:"obaachan", sprite:true, speaker:h,
+        text:"「……嫌なわけないでしょ」" },
+      { bg:"obaachan", sprite:true,
+        text:"ぽつりと零れた本音は、いつもの強がりよりずっと小さかった。" },
+      { bg:"obaachan", sprite:true, speaker:h,
+        text:"「東京の家より、なんか、落ち着くんだよね。ここ」" },
+      { bg:"obaachan", sprite:true, speaker:h,
+        text:`「……${playerName}がいるから、かもね」` },
+      { bg:"obaachan", sprite:true,
+        text:"縁側から差し込む夕方の光が、彼女の横顔を柔らかく照らしていた。" },
+      { bg:"obaachan", sprite:true, spriteOverride:"tamakiCasualDHappy", end:true, ctaLabel:"地図へ戻る",
+        text:"「ただいま」が、いつの間にか、ここでは自然な言葉になっていた。" }
+    ];
+  }
+
+  function buildTamakiObaachanFollowupBeats(){
+    const heroine = HEROINES.find(h => h.id === "tamaki");
+    const h = heroine.name;
+    return [
+      { bg:"obaachan", sprite:true,
+        text:"「ただいま」が自然に出るようになってから、環は前より、この家での過ごし方に迷いがなくなっていた。" },
+      { bg:"obaachan", sprite:true,
+        text:"台所から漂ってくる出汁の匂いに誘われて覗いてみると、おばあちゃんが一人で夕飯の支度をしていた。" },
+      { bg:"obaachan", sprite:true, speaker:h,
+        text:"「……手伝う、私」" },
+      { bg:"obaachan", sprite:true, speaker:playerName, player:true,
+        text:"「珍しいね、自分から」" },
+      { bg:"obaachan", sprite:true, speaker:h,
+        text:"「別に。……ただ、突っ立ってるのも変な気がしただけ」" },
+      { bg:"obaachan", sprite:true,
+        text:"言うが早いか、環はエプロンを借りて、危なっかしい手つきで野菜を刻み始めた。" },
+      { bg:"obaachan", sprite:true,
+        text:"包丁の扱いは、お世辞にも慣れているとは言えなかった。" },
+      { bg:"obaachan", sprite:true, speaker:h,
+        text:"「……見ないで。緊張する」" },
+      { bg:"obaachan", sprite:true, speaker:playerName, player:true,
+        text:"「見てないと危なくない？」" },
+      { bg:"obaachan", sprite:true, speaker:h,
+        text:"「うるさい。……大丈夫だから」" },
+      { bg:"obaachan", sprite:true,
+        text:"おばあちゃんが横から手を添えて、切り方のこつをそっと教えていた。環は素直にそれに従っていた。" },
+      { bg:"obaachan", sprite:true, speaker:h,
+        text:"「……料理とか、家でやったことなかったけど。教えてもらうの、悪くないね」" },
+      { bg:"obaachan", sprite:true,
+        text:"不揃いに刻まれた野菜が、それでも鍋の中でちゃんと煮え始めていた。" },
+      { bg:"obaachan", sprite:true, speaker:h,
+        text:"「……これ、私も作った、って言っていいやつだよね」" },
+      { bg:"obaachan", sprite:true, speaker:playerName, player:true,
+        text:"「半分くらいはね」" },
+      { bg:"obaachan", sprite:true, speaker:h,
+        text:"「半分でいい。……その半分が、ちゃんと私のだから」" },
+      { bg:"obaachan", sprite:true, spriteOverride:"tamakiCasualDHappy", end:true, ctaLabel:"地図へ戻る",
+        text:"誰かに与えられるだけだった居場所に、環は少しずつ、自分の分を差し込み始めていた。" }
+    ];
+  }
+
+  function buildTamakiKeiryuSpecialBeats(){
+    const heroine = HEROINES.find(h => h.id === "tamaki");
+    const h = heroine.name;
+    return [
+      { bg:"keiryu", sprite:true,
+        text:"10日目を過ぎる頃には、吊り橋を渡る環の足取りに、迷いがほとんどなくなっていた。" },
+      { bg:"keiryu", sprite:true,
+        text:"「渡った先に見晴らしがいい場所がある」――最初にそう言った時は本気にしていなかったくせに、今日は環の方が先に橋を渡り切っていた。" },
+      { bg:"keiryu", sprite:true, speaker:h,
+        text:"「早く。置いてくよ」" },
+      { bg:"keiryu", sprite:true, speaker:playerName, player:true,
+        text:"「余裕そうじゃん、もう」" },
+      { bg:"keiryu", sprite:true, speaker:h,
+        text:"「……別に。ただ、早く見たいだけ」" },
+      { bg:"keiryu", sprite:true,
+        text:"橋を渡り切った先、木立が途切れた場所に出ると、村を見下ろす小さな見晴らし場があった。" },
+      { bg:"keiryu", sprite:true,
+        text:"環は言葉を止めて、しばらくその景色に見入っていた。" },
+      { bg:"keiryu", sprite:true, speaker:h,
+        text:"「……あれ、おばあちゃんの家じゃない？　屋根の色でわかる」" },
+      { bg:"keiryu", sprite:true, speaker:playerName, player:true,
+        text:"「本当だ。じゃあ、あっちの赤い看板のやつは……」" },
+      { bg:"keiryu", sprite:true, speaker:h,
+        text:"「あ、駄菓子屋だ。こんな遠くからでも、わかるもんなんだね」" },
+      { bg:"keiryu", sprite:true,
+        text:"見慣れたはずの場所が、高いところから見ると、まるで違う顔をしていた。" },
+      { bg:"keiryu", sprite:true, speaker:h,
+        text:"「……なんか、じわっとくるね。全部、ちゃんと知ってる場所ばっかりだ」" },
+      { bg:"keiryu", sprite:true,
+        text:"高いところが苦手だったはずの環が、今は崖の際まで一歩も引かずに立っていた。" },
+      { bg:"keiryu", sprite:true, speaker:h,
+        text:"「……最初は、渡るだけで精一杯だったのにね」" },
+      { bg:"keiryu", sprite:true, speaker:playerName, player:true,
+        text:"「その割に、今日は一番乗りだったけど」" },
+      { bg:"keiryu", sprite:true, speaker:h,
+        text:"「うるさい。……見晴らしの良さ、初めてちゃんとわかった気がしただけ」" },
+      { bg:"keiryu", sprite:true,
+        text:"見晴らし場から少し下ると、浅瀬になっている場所があった。水面は驚くほど透き通っていた。" },
+      { bg:"keiryu", sprite:true, speaker:h,
+        text:"「……入ってみる？」" },
+      { bg:"keiryu", sprite:true, speaker:playerName, player:true,
+        text:"「靴、脱がないと」" },
+      { bg:"keiryu", sprite:true, speaker:h,
+        text:"「知ってる。今脱いでる」" },
+      { bg:"keiryu", sprite:true,
+        text:"靴と靴下を脱いで、環は裾をたくし上げながら、恐る恐る足先だけを水に浸した。" },
+      { bg:"keiryu", sprite:true, speaker:h,
+        text:"「……つめたっ。でも、気持ちいい」" },
+      { bg:"keiryu", sprite:true,
+        text:"足首まで水につけたまま、環は石の上に腰掛けて、しばらく水の流れを眺めていた。" },
+      { bg:"keiryu", sprite:true, speaker:h,
+        text:"「こういう涼み方、東京だと無いんだよね。クーラーの一択」" },
+      { bg:"keiryu", sprite:true, speaker:playerName, player:true,
+        text:"「こっちの方がよくない？」" },
+      { bg:"keiryu", sprite:true, speaker:h,
+        text:"「……正直、悪くない」" },
+      { bg:"keiryu", sprite:true,
+        text:"おばあちゃんが持たせてくれた弁当を、二人並んで、水音を聞きながら広げた。" },
+      { bg:"keiryu", sprite:true, speaker:h,
+        text:"「足冷やしながらご飯食べるの、なんか贅沢な感じする」" },
+      { bg:"keiryu", sprite:true, speaker:playerName, player:true,
+        text:"「贅沢って、水に足入れてるだけだけどね」" },
+      { bg:"keiryu", sprite:true, speaker:h,
+        text:"「それが贅沢なんだって。……前の私に言っても、絶対信じないと思う」" },
+      { bg:"keiryu", sprite:true,
+        text:"箸を止めて、環はふと真面目な顔になった。" },
+      { bg:"keiryu", sprite:true, speaker:h,
+        text:`「……${playerName}がいなかったら、多分、私、ずっと橋も渡らなかったと思う」` },
+      { bg:"keiryu", sprite:true, speaker:playerName, player:true,
+        text:"「大げさだって」" },
+      { bg:"keiryu", sprite:true, speaker:h,
+        text:"「大げさじゃない。……本当に、そう思ってる」" },
+      { bg:"keiryu", sprite:true,
+        text:"茶化すことも誤魔化すこともなく、環はまっすぐにそう言った。" },
+      { bg:"keiryu", sprite:true, spriteOverride:"tamakiCasualDHappy", end:true, ctaLabel:"地図へ戻る",
+        text:"渡った先に待っていたのは、景色と涼だけじゃなく、怖がっていた自分を誇らしく思える時間と、言葉にしてくれた小さな想いだった。" }
+    ];
+  }
+
+  // 上のbuildTamakiKeiryuSpecialBeatsは「slots[0](吊り橋を怖がる初回)を経験済み」前提の成長物語。
+  // だが渓流はslots[1](お弁当)・slots[2](夜・通行止め)のどちらも橋を渡らない内容なので、
+  // それらを先に経験してday10を過ぎた場合、slots[0]をまだ経験していないことがありうる。
+  // その場合は「昔は怖がってたのに」を前提にできないので、初めて渡るシーンとして書き直す。
+  function buildTamakiKeiryuSpecialBeatsAlt(){
+    const heroine = HEROINES.find(h => h.id === "tamaki");
+    const h = heroine.name;
+    return [
+      { bg:"keiryu", sprite:true,
+        text:"10日目を過ぎても、吊り橋を渡る手前で足を止める癖だけは変わらなかった。" },
+      { bg:"keiryu", sprite:true, speaker:h,
+        text:"「……渡った先、本当に見晴らしいいの？」" },
+      { bg:"keiryu", sprite:true, speaker:playerName, player:true,
+        text:"「話した通りだって。行けばわかる」" },
+      { bg:"keiryu", sprite:true, speaker:h,
+        text:"「話してるだけじゃ、正直半信半疑」" },
+      { bg:"keiryu", sprite:true,
+        text:"軽口を叩きながらも、環は手すりを掴む手を離さないまま、一歩ずつ橋を渡り切った。" },
+      { bg:"keiryu", sprite:true,
+        text:"橋を渡り切った先、木立が途切れた場所に出ると、村を見下ろす小さな見晴らし場があった。" },
+      { bg:"keiryu", sprite:true,
+        text:"環は言葉を止めて、しばらくその景色に見入っていた。" },
+      { bg:"keiryu", sprite:true, speaker:h,
+        text:"「……あれ、おばあちゃんの家じゃない？　屋根の色でわかる」" },
+      { bg:"keiryu", sprite:true, speaker:playerName, player:true,
+        text:"「本当だ。じゃあ、あっちの赤い看板のやつは……」" },
+      { bg:"keiryu", sprite:true, speaker:h,
+        text:"「あ、駄菓子屋だ。こんな遠くからでも、わかるもんなんだね」" },
+      { bg:"keiryu", sprite:true,
+        text:"見慣れたはずの場所が、高いところから見ると、まるで違う顔をしていた。" },
+      { bg:"keiryu", sprite:true, speaker:h,
+        text:"「……なんか、じわっとくるね。全部、ちゃんと知ってる場所ばっかりだ」" },
+      { bg:"keiryu", sprite:true, speaker:h,
+        text:"「橋、思ったよりちゃんと怖かったけど。……来てよかった」" },
+      { bg:"keiryu", sprite:true, speaker:playerName, player:true,
+        text:"「言った通りでしょ」" },
+      { bg:"keiryu", sprite:true, speaker:h,
+        text:"「……はいはい。今回だけ、素直に認めてあげる」" },
+      { bg:"keiryu", sprite:true,
+        text:"見晴らし場から少し下ると、浅瀬になっている場所があった。水面は驚くほど透き通っていた。" },
+      { bg:"keiryu", sprite:true, speaker:h,
+        text:"「……入ってみる？」" },
+      { bg:"keiryu", sprite:true, speaker:playerName, player:true,
+        text:"「靴、脱がないと」" },
+      { bg:"keiryu", sprite:true, speaker:h,
+        text:"「知ってる。今脱いでる」" },
+      { bg:"keiryu", sprite:true,
+        text:"靴と靴下を脱いで、環は裾をたくし上げながら、恐る恐る足先だけを水に浸した。" },
+      { bg:"keiryu", sprite:true, speaker:h,
+        text:"「……つめたっ。でも、気持ちいい」" },
+      { bg:"keiryu", sprite:true,
+        text:"足首まで水につけたまま、環は石の上に腰掛けて、しばらく水の流れを眺めていた。" },
+      { bg:"keiryu", sprite:true, speaker:h,
+        text:"「こういう涼み方、東京だと無いんだよね。クーラーの一択」" },
+      { bg:"keiryu", sprite:true, speaker:playerName, player:true,
+        text:"「こっちの方がよくない？」" },
+      { bg:"keiryu", sprite:true, speaker:h,
+        text:"「……正直、悪くない」" },
+      { bg:"keiryu", sprite:true,
+        text:"おばあちゃんが持たせてくれた弁当を、二人並んで、水音を聞きながら広げた。" },
+      { bg:"keiryu", sprite:true, speaker:h,
+        text:"「足冷やしながらご飯食べるの、なんか贅沢な感じする」" },
+      { bg:"keiryu", sprite:true, speaker:playerName, player:true,
+        text:"「贅沢って、水に足入れてるだけだけどね」" },
+      { bg:"keiryu", sprite:true, speaker:h,
+        text:"「それが贅沢なんだって。……こういうの、教えてくれる人いなかったら、一生知らなかったと思う」" },
+      { bg:"keiryu", sprite:true,
+        text:"箸を止めて、環はふと真面目な顔になった。" },
+      { bg:"keiryu", sprite:true, speaker:h,
+        text:`「……${playerName}がいなかったら、多分、私、ここまで来なかったと思う」` },
+      { bg:"keiryu", sprite:true, speaker:playerName, player:true,
+        text:"「大げさだって」" },
+      { bg:"keiryu", sprite:true, speaker:h,
+        text:"「大げさじゃない。……本当に、そう思ってる」" },
+      { bg:"keiryu", sprite:true,
+        text:"茶化すことも誤魔化すこともなく、環はまっすぐにそう言った。" },
+      { bg:"keiryu", sprite:true, spriteOverride:"tamakiCasualDHappy", end:true, ctaLabel:"地図へ戻る",
+        text:"渡った先に待っていたのは、景色と涼だけじゃなく、二人だけが知っているこの町の眺めと、言葉にしてくれた小さな想いだった。" }
+    ];
+  }
+
+  function buildTamakiDagashiSpecialBeats(){
+    const heroine = HEROINES.find(h => h.id === "tamaki");
+    const h = heroine.name;
+    return [
+      { bg:"dagashi", sprite:true,
+        text:"10日目を過ぎても、蝉の声はうるさいくらい元気だった。日差しの強さは、もう夏本番そのものだった。" },
+      { bg:"dagashi", sprite:true,
+        text:"引き戸を開けると、店内の涼しさにほっとする。環は迷わず、冷蔵ケースからラムネを二本取り出した。" },
+      { bg:"dagashi", sprite:true, speaker:h,
+        text:"「今日は暑すぎ。……もう、これしか勝たん」" },
+      { bg:"dagashi", sprite:true, speaker:playerName, player:true,
+        text:"「大げさだって」" },
+      { bg:"dagashi", sprite:true, speaker:h,
+        text:"「大げさじゃない。溶けそうだった」" },
+      { bg:"dagashi", sprite:true,
+        text:"店の軒先の縁台に並んで腰掛け、ラムネの栓をぐっと押し込む。ぷしゅ、と小気味いい音が鳴った。" },
+      { bg:"dagashi", sprite:true,
+        text:"環はガラス瓶を陽にかざして、しばらく黙ってビー玉を眺めていた。" },
+      { bg:"dagashi", sprite:true, speaker:h,
+        text:"「……このビー玉の中、小さい景色が入ってるみたいに見える」" },
+      { bg:"dagashi", sprite:true, speaker:playerName, player:true,
+        text:"「歪んで見えるだけじゃない？」" },
+      { bg:"dagashi", sprite:true, speaker:h,
+        text:"「わかってるけど。……それでも、ちょっとした世界に見えるから、いいの」" },
+      { bg:"dagashi", sprite:true,
+        text:"環は瓶を軽く傾けて、ビー玉がことりと音を立てるのを何度も繰り返していた。" },
+      { bg:"dagashi", sprite:true,
+        text:"蝉時雨の中、二人ともしばらく何も言わずに、ただ冷たいラムネを飲んでいた。" },
+      { bg:"dagashi", sprite:true, speaker:h,
+        text:"「……ここ、誰にも何も聞かれないし、見られてる感じもしないね」" },
+      { bg:"dagashi", sprite:true, speaker:playerName, player:true,
+        text:"「それ、気に入ってる理由？」" },
+      { bg:"dagashi", sprite:true, speaker:h,
+        text:"「さあ。……でも、悪くないとは思ってる」" },
+      { bg:"dagashi", sprite:true, spriteOverride:"tamakiCasualDHappy", end:true, ctaLabel:"地図へ戻る",
+        text:"ラムネの泡が立てる小さな音だけが、蝉時雨の合間に、静かに響いていた。" }
+    ];
+  }
+
+  function buildTamakiEkiSpecialBeats(){
+    const heroine = HEROINES.find(h => h.id === "tamaki");
+    const h = heroine.name;
+    return [
+      { bg:"eki", sprite:true,
+        text:"10日目を過ぎても、駅のホームに流れる空気だけは、来た日から変わらなかった。" },
+      { bg:"eki", sprite:true,
+        text:"環はベンチに腰掛け、電波の入らないスマホの画面を、意味もなく点けたり消したりしていた。" },
+      { bg:"eki", sprite:true, speaker:h,
+        text:"「ねえ……ここで私たち、会わなかったら。他人同士だったのかな？」" },
+      { bg:"eki", sprite:true, speaker:playerName, player:true,
+        text:"「俺は、環とここで会えて良かったと思ってるよ」" },
+      { bg:"eki", sprite:true, speaker:h,
+        text:"「……そう」" },
+      { bg:"eki", sprite:true,
+        text:"そっけない一言だったが、目元だけは、隠しきれないくらい嬉しそうに緩んでいた。" },
+      { bg:"eki", sprite:true, speaker:h,
+        text:"「……私も。あなたに会えて、良かったと思ってる」" },
+      { bg:"eki", sprite:true,
+        text:"珍しく素直なその一言に、今度はこちらが言葉を失う番だった。" },
+      { bg:"eki", sprite:true, speaker:h,
+        text:"「……ねえ、9月になったら、私、東京に戻るんだよね」" },
+      { bg:"eki", sprite:true, speaker:playerName, player:true,
+        text:"「そりゃそうでしょ、学校あるし」" },
+      { bg:"eki", sprite:true, speaker:h,
+        text:"「わかってる。……わかってるんだけど」" },
+      { bg:"eki", sprite:true,
+        text:"珍しく、言葉を選ぶような間が空いた。" },
+      { bg:"eki", sprite:true, speaker:h,
+        text:"「戻ったら、また圏内に戻るんだよね。……通知も、視線も、全部」" },
+      { bg:"eki", sprite:true, speaker:playerName, player:true,
+        text:"「戻りたくない？」" },
+      { bg:"eki", sprite:true, speaker:h,
+        text:"「そこまでは言ってない。……ただ、ここにいる自分の方が、なんか、正しい気がするだけ」" },
+      { bg:"eki", sprite:true,
+        text:"ホームの向こうで、遠くの山並みが夕日に赤く染まり始めていた。" },
+      { bg:"eki", sprite:true, speaker:h,
+        text:"「戻っても、この気持ちだけは持っていけたらいいんだけどね」" },
+      { bg:"eki", sprite:true, speaker:playerName, player:true,
+        text:"「持っていけるでしょ、たぶん」" },
+      { bg:"eki", sprite:true, speaker:h,
+        text:"「……根拠のない自信、嫌いじゃないけど」" },
+      { bg:"eki", sprite:true,
+        text:"それでも、その一言に少しだけ救われたような顔をしていた。" },
+      { bg:"eki", sprite:true, spriteOverride:"tamakiCasualDHappy", end:true, ctaLabel:"地図へ戻る",
+        text:"電波の届かないホームで、環は初めて、戻ったあとの自分について、声に出して考えていた。" }
+    ];
+  }
+
+  function buildTamakiJinjaSpecialBeats(){
+    const heroine = HEROINES.find(h => h.id === "tamaki");
+    const h = heroine.name;
+    return [
+      { bg:"jinja", sprite:true,
+        text:"10日目を過ぎても、境内の空気は変わらず涼しくて、蝉の声だけが響いていた。" },
+      { bg:"jinja", sprite:true,
+        text:"賽銭箱の前に立った環が、ふと思い出したように振り返った。" },
+      { bg:"jinja", sprite:true, speaker:h,
+        text:"「……前に、ここで何お願いしたか聞いたよね」" },
+      { bg:"jinja", sprite:true, speaker:playerName, player:true,
+        text:"「聞いた。秘密って言われたけど」" },
+      { bg:"jinja", sprite:true, speaker:h,
+        text:"「今なら、半分くらいなら教えてあげてもいい」" },
+      { bg:"jinja", sprite:true,
+        text:"意外な申し出に、思わず環の顔を見た。" },
+      { bg:"jinja", sprite:true, speaker:h,
+        text:"「あの時お願いしたのは……『このままの自分でいられますように』、みたいなこと」" },
+      { bg:"jinja", sprite:true, speaker:playerName, player:true,
+        text:"「半分って、それで？」" },
+      { bg:"jinja", sprite:true, speaker:h,
+        text:"「残りの半分は、まだ秘密。……もう少し、確かめてからにする」" },
+      { bg:"jinja", sprite:true,
+        text:"意味深な言い方だったが、それ以上は教えてくれなかった。" },
+      { bg:"jinja", sprite:true, speaker:h,
+        text:"「でも、あの時よりは、ちゃんと叶ってる気がする」" },
+      { bg:"jinja", sprite:true,
+        text:"鳥居の向こうから吹いた風が、環の前髪を軽くさらっていった。" },
+      { bg:"jinja", sprite:true, speaker:playerName, player:true,
+        text:"「残りの半分、いつか聞かせてよ」" },
+      { bg:"jinja", sprite:true, speaker:h,
+        text:"「……気が向いたらね」" },
+      { bg:"jinja", sprite:true, spriteOverride:"tamakiCasualDHappy", end:true, ctaLabel:"地図へ戻る",
+        text:"はぐらかすような口調のわりに、その表情は、隠し事をしている人のものには見えなかった。" }
+    ];
+  }
+
+  // 20日目以降、各ロケーションで一度だけ再生される「夏を振り返る」一言イベント。
+  // 猶予はごく短いので、1周のプレイでは全ロケーション分は回りきれない。周回ごとに違う場所を選べば、毎回違うものが見られる。
+  // 展望台の10日目特別イベント以降、夜に何度来ても飽きないよう、星空の見え方をランダムに1つ見せる。
+  // 「今日はこう見えた」というだけの独立した小話なので、同じパターンが連続で出てくることもある。
+  function buildTamakiTenboStarBeats(){
+    const heroine = HEROINES.find(h => h.id === "tamaki");
+    const h = heroine.name;
+    const variants = [
+      // 新月・天の川がくっきり見える夜
+      [
+        { text:"今日は新月だったからか、展望台に着くなり、環が空を見上げて息を呑んだ。" },
+        { text:"「……今日、なんか違う。空、めちゃくちゃ濃い」", speaker:h },
+        { text:"「新月だからじゃない？　月明かりが無いと、こんなに違うんだ」", speaker:playerName, player:true },
+        { text:"「へえ、詳しいじゃん」", speaker:h },
+        { text:"「さっき調べただけ」", speaker:playerName, player:true },
+        { text:"「正直者」", speaker:h },
+        { text:"帯状に集まった星の光が、川のように頭上をまっすぐ横切っていた。" },
+        { text:"「これが、天の川ってやつ？」", speaker:h },
+        { text:"「多分」", speaker:playerName, player:true },
+        { text:"「……本物、初めて見たかも」", speaker:h },
+        { text:"教科書の中の言葉が、今夜だけは本物として、二人の頭上に流れていた。", end:true }
+      ],
+      // 夏の大三角形を見つける
+      [
+        { text:"環が、何かの本で読んだばかりらしい知識を、急に得意げに披露し始めた。" },
+        { text:"「あそこと、あそこと、あそこ。繋げると三角形になるらしいよ」", speaker:h },
+        { text:"「詳しいね」", speaker:playerName, player:true },
+        { text:"「……昨日、たまたま本で読んだだけ」", speaker:h },
+        { text:"慌てて付け加えた早口が、いつもよりわかりやすかった。" },
+        { text:"「なんて名前なの、それ」", speaker:playerName, player:true },
+        { text:"「夏の大三角形。ベガとアルタイルと、あと一個忘れた」", speaker:h },
+        { text:"「一個忘れるんだ」", speaker:playerName, player:true },
+        { text:"「うるさい。……見つけられただけで、良しとして」", speaker:h },
+        { text:"得意げな顔と、少し抜けたところが同居する横顔を、しばらく眺めていた。", end:true }
+      ],
+      // 流れ星
+      [
+        { text:"何気なく空を眺めていた時、視界の端を、小さな光が一瞬で流れた。" },
+        { text:"「今の、見た？」", speaker:playerName, player:true },
+        { text:"「見た！　流れ星？」", speaker:h },
+        { text:"環が慌てて両手を合わせる。" },
+        { text:"「……願い事、間に合った？」", speaker:h },
+        { text:"「一瞬すぎて、何も思いつかなかった」", speaker:playerName, player:true },
+        { text:"「もったいな」", speaker:h },
+        { text:"「環は？　間に合った？」", speaker:playerName, player:true },
+        { text:"「……言うわけないでしょ」", speaker:h },
+        { text:"神社の時と同じ返事に、思わず笑ってしまった。", end:true }
+      ],
+      // 満月で星が霞む夜
+      [
+        { text:"今夜は月が明るすぎて、いつもよりだいぶ星の数が少なかった。" },
+        { text:"「今日、イマイチだね」", speaker:h },
+        { text:"「満月に近いからじゃない？」", speaker:playerName, player:true },
+        { text:"「星のために来たのに」", speaker:h },
+        { text:"そう言いつつも、環は特に帰ろうとはしなかった。" },
+        { text:"月明かりが、いつもよりはっきりと環の横顔を照らしていた。" },
+        { text:"「星、見えなくても、今日はこれはこれで悪くないけど」", speaker:playerName, player:true },
+        { text:"「……何それ」", speaker:h },
+        { text:"「……まあ、悪くはないけど」", speaker:h },
+        { text:"星が少ない夜も、それはそれで悪くない、と思えるようになっていた。", end:true }
+      ],
+      // 曇って何も見えない夜
+      [
+        { text:"今夜は雲が厚く、星はほとんど見えなかった。" },
+        { text:"「……今日、完全に外れだ」", speaker:h },
+        { text:"「たまにはこういう日もあるよ」", speaker:playerName, player:true },
+        { text:"「星、見に来たのに」", speaker:h },
+        { text:"拗ねたような声のわりに、環は帰ろうとはしなかった。" },
+        { text:"「……別に、星だけが目的でもないし」", speaker:h },
+        { text:"「じゃあ何が目的？」", speaker:playerName, player:true },
+        { text:"「……言わない」", speaker:h },
+        { text:"星のない夜も、二人で過ごす時間そのものに、ちゃんと意味があった。", end:true }
+      ],
+      // 人工衛星
+      [
+        { text:"星の合間を、ゆっくりと一つだけ動く光があった。" },
+        { text:"「……あれ、動いてる？」", speaker:h },
+        { text:"「多分、人工衛星」", speaker:playerName, player:true },
+        { text:"「星じゃないんだ」", speaker:h },
+        { text:"「星は基本、動かないからね」", speaker:playerName, player:true },
+        { text:"「……知らなかった、そんなの」", speaker:h },
+        { text:"環はしばらく、その小さな光が視界から消えるまで目で追っていた。" },
+        { text:"「……なんか、あれだけ違う動き方するの、ちょっと面白いね」", speaker:h },
+        { text:"星座の名前を知らなくても、環はいつのまにか、夜空を見上げる時間そのものを楽しみ始めていた。", end:true }
+      ]
+    ];
+    const chosen = variants[Math.floor(Math.random() * variants.length)];
+    const beats = chosen.map(entry => {
+      const beat = { bg:"tenboNight", sprite:true, text: entry.text };
+      if (entry.speaker) beat.speaker = entry.speaker;
+      if (entry.player) beat.player = true;
+      if (entry.end){ beat.end = true; beat.ctaLabel = "地図へ戻る"; }
+      return beat;
+    });
+    // 昼のうちに展望台へ来た場合でも唐突に夜へ飛ばないよう、時間経過の一言を必ず挟む。
+    beats.unshift({ bg:"tenboNight", fireflies:false, sprite:false,
+      text:"展望台に着く頃には、日はすっかり沈み、辺りは夜の色に染まっていた。" });
+    return beats;
+  }
+
+  function buildTamakiTenboReflectionBeats(){
+    const heroine = HEROINES.find(h => h.id === "tamaki");
+    const h = heroine.name;
+    return [
+      { bg:"tenbo", sprite:true,
+        text:"展望台からの眺めは、初めて来た日と変わらないはずなのに、もうすっかり見慣れた景色になっていた。" },
+      { bg:"tenbo", sprite:true, speaker:h,
+        text:"「……ここで初めて星、座って見た日のこと、まだ覚えてる？」" },
+      { bg:"tenbo", sprite:true, speaker:playerName, player:true,
+        text:"「もちろん。ベンチの端、叩いて誘ってくれたよね」" },
+      { bg:"tenbo", sprite:true, speaker:h,
+        text:"「……よく覚えてるじゃん。忘れてくれてよかったのに」" },
+      { bg:"tenbo", sprite:true, speaker:h,
+        text:"「でも……忘れないでいてくれるなら、それはそれで、悪くないか」" },
+      { bg:"tenbo", sprite:true, end:true, ctaLabel:"地図へ戻る",
+        text:"夏が終わる気配は、こんな何気ない会話の端にも、静かに滲み始めていた。" }
+    ];
+  }
+
+  function buildTamakiChikurinReflectionBeats(){
+    const heroine = HEROINES.find(h => h.id === "tamaki");
+    const h = heroine.name;
+    return [
+      { bg:"chikurin", sprite:true,
+        text:"竹林の小道は、あの日の雨上がりとは違って、からりと乾いていた。" },
+      { bg:"chikurin", sprite:true, speaker:h,
+        text:"「そういえば、ここで転びかけたよね、私」" },
+      { bg:"chikurin", sprite:true, speaker:playerName, player:true,
+        text:"「うん。あのとき、思いっきり手、掴まれた」" },
+      { bg:"chikurin", sprite:true, speaker:h,
+        text:"「……あれは、不可抗力。他意はない」" },
+      { bg:"chikurin", sprite:true,
+        text:"早口の言い訳が、逆にすべてを物語っていた。" },
+      { bg:"chikurin", sprite:true, speaker:h,
+        text:"「まあ、転びかけて良かったこと、一個くらいはあったかもね」" },
+      { bg:"chikurin", sprite:true, end:true, ctaLabel:"地図へ戻る",
+        text:"竹の隙間から差し込む光が、あの日と同じように、二人の間で揺れていた。" }
+    ];
+  }
+
+  function buildTamakiDagashiReflectionBeats(){
+    const heroine = HEROINES.find(h => h.id === "tamaki");
+    const h = heroine.name;
+    return [
+      { bg:"dagashi", sprite:true,
+        text:"駄菓子屋の店先は、相変わらず埃っぽくて、そして相変わらず居心地が良かった。" },
+      { bg:"dagashi", sprite:true, speaker:h,
+        text:"「かき氷、また今度食べたいな。……ブルーハワイ」" },
+      { bg:"dagashi", sprite:true, speaker:playerName, player:true,
+        text:"「味、わかるようになったんだ」" },
+      { bg:"dagashi", sprite:true, speaker:h,
+        text:"「……うるさい。あれは、あれで良い経験だったの」" },
+      { bg:"dagashi", sprite:true,
+        text:"棚に並ぶ十円菓子を眺めながら、環はどこか名残惜しそうな顔をしていた。" },
+      { bg:"dagashi", sprite:true, end:true, ctaLabel:"地図へ戻る",
+        text:"「また今度」が、もうそう何度も使える言葉じゃないことに、二人ともうっすら気づいていた。" }
+    ];
+  }
+
+  function buildTamakiEkiReflectionBeats(){
+    const heroine = HEROINES.find(h => h.id === "tamaki");
+    const h = heroine.name;
+    return [
+      { bg:"eki", sprite:true,
+        text:"駅のホームは、初めて再会したときと同じように、蝉の声で満ちていた。" },
+      { bg:"eki", sprite:true, speaker:h,
+        text:"「思えば、ここが全部の始まりだったんだよね」" },
+      { bg:"eki", sprite:true, speaker:playerName, player:true,
+        text:"「圏外になって、素で驚いてたよね」" },
+      { bg:"eki", sprite:true, speaker:h,
+        text:"「……あれは、誰でも驚くでしょ。今なら、ちょっとだけわかるけど」" },
+      { bg:"eki", sprite:true,
+        text:"アンテナの「圏外」の文字を、環はもう不便の証拠としては見ていないようだった。" },
+      { bg:"eki", sprite:true, end:true, ctaLabel:"地図へ戻る",
+        text:"この駅の電波は、9月になればまたすぐに戻る。けれど、それだけでは終わらないものが、確かにここにあった。" }
+    ];
+  }
+
+  function buildTamakiKeiryuReflectionBeats(){
+    const heroine = HEROINES.find(h => h.id === "tamaki");
+    const h = heroine.name;
+    return [
+      { bg:"keiryu", sprite:true,
+        text:"渓流のせせらぎは、いつ聞いても不思議と気持ちを落ち着かせた。" },
+      { bg:"keiryu", sprite:true, speaker:h,
+        text:"「あの弁当の日、覚えてる？　おかず、半分近く混ざっちゃったやつ」" },
+      { bg:"keiryu", sprite:true, speaker:playerName, player:true,
+        text:"「覚えてる。卵焼き、甘い派で正解だった」" },
+      { bg:"keiryu", sprite:true, speaker:h,
+        text:"「……うん。あれ、なんでもない日のはずだったのに、やけに覚えてる」" },
+      { bg:"keiryu", sprite:true,
+        text:"何でもない記憶ほど、案外しつこく残るものなのかもしれない。" },
+      { bg:"keiryu", sprite:true, end:true, ctaLabel:"地図へ戻る",
+        text:"川面に反射する光が、あの日と同じ角度で、環の横顔を照らしていた。" }
+    ];
+  }
+
+  function buildTamakiObaachanReflectionBeats(){
+    const heroine = HEROINES.find(h => h.id === "tamaki");
+    const h = heroine.name;
+    return [
+      { bg:"obaachan", sprite:true,
+        text:"縁側に腰を下ろすと、環は迷わず「ただいま」と口にした。もう、誰も驚かなくなっていた。" },
+      { bg:"obaachan", sprite:true, speaker:h,
+        text:"「東京に戻ったら、この感じ、ちゃんと恋しくなる気がする」" },
+      { bg:"obaachan", sprite:true, speaker:playerName, player:true,
+        text:"「隣同士なんだから、恋しくなる前に会えるでしょ」" },
+      { bg:"obaachan", sprite:true, speaker:h,
+        text:"「……あ。そっか。そうだった」" },
+      { bg:"obaachan", sprite:true,
+        text:"当たり前のことに今更気づいたような顔で、環は小さく笑った。" },
+      { bg:"obaachan", sprite:true, end:true, ctaLabel:"地図へ戻る",
+        text:"夏が終わっても、この距離感だけは、きっと東京に持ち帰れる。そう思えることが、何より心強かった。" }
+    ];
+  }
+
+  function buildTamakiJinjaReflectionBeats(){
+    const heroine = HEROINES.find(h => h.id === "tamaki");
+    const h = heroine.name;
+    return [
+      { bg:"jinja", sprite:true,
+        text:"20日目を過ぎても、境内の空気は変わらず、蝉の声だけが響いていた。" },
+      { bg:"jinja", sprite:true, speaker:h,
+        text:"「……前に、お願い事の残り半分、聞きたいって言ってたよね」" },
+      { bg:"jinja", sprite:true, speaker:playerName, player:true,
+        text:"「言った。まだ秘密にしてるやつ」" },
+      { bg:"jinja", sprite:true, speaker:h,
+        text:"「……もう、確かめられた気がするから、言ってもいいかな」" },
+      { bg:"jinja", sprite:true,
+        text:"環は賽銭箱の方をちらりと見て、それから、まっすぐこちらを見た。" },
+      { bg:"jinja", sprite:true, speaker:h,
+        text:"「残りの半分は……『この夏が終わっても、ちゃんと覚えていられますように』、だった」" },
+      { bg:"jinja", sprite:true,
+        text:"あの日よりずっと素直な声で、環はそう言った。" },
+      { bg:"jinja", sprite:true, speaker:playerName, player:true,
+        text:"「叶いそう？」" },
+      { bg:"jinja", sprite:true, speaker:h,
+        text:"「……うん。多分、もう叶ってる」" },
+      { bg:"jinja", sprite:true, end:true, ctaLabel:"地図へ戻る",
+        text:"鳥居をくぐる風が、あの日と同じように、環の前髪をそっと揺らしていった。" }
+    ];
+  }
+
+  const HOTARU_GONE_LINES = {
+    tamaki: [
+      { text:"蛍を見に来たが、今夜はもう一匹も飛んでいなかった。" },
+      { text:"「……いなくなったんだ、もう」", speaker:"h" },
+      { text:"少しの沈黙のあと、彼女はちらりとこちらを見た。" },
+      { text:"「……まあ、いいけど。あなたは、まだ側にいてくれるんだよね？」", speaker:"h" },
+      { text:"珍しく、素直に不安を覗かせた声だった。", end:true }
+    ]
+  };
+
+  function buildHotaruGoneBeats(){
+    const lines = HOTARU_GONE_LINES[selectedHeroineId];
+    if (!lines) return null;
+    const heroine = HEROINES.find(hh => hh.id === selectedHeroineId);
+    const h = heroine ? heroine.name : "";
+    return lines.map(entry => {
+      const beat = { bg:"hotaruNight", sprite:true, text: entry.text };
+      if (entry.speaker === "h") beat.speaker = h;
+      if (entry.end){ beat.end = true; beat.ctaLabel = "地図へ戻る"; }
+      return beat;
+    });
+  }
+
+  const RECAP_LINES = {
+    tenbo: { tamaki: {
+      // 特別イベント（星空でもたれかかってくる夜）直後だけの一言。昼夜どちらで
+      // 訪問しても特別イベント自体は必ず夜に飛ぶので、day/nightの分岐は不要。
+      milestone: [
+        { text:"縁側で夕涼みをしていても、環はさっきのことを思い出したのか、不意に黙り込んだ。" },
+        { text:"「……さっきの、忘れて」", speaker:"h" },
+        { text:"「別に、覚えてても困らないけど」", speaker:"player" },
+        { text:"「うるさい。……でも、まあ、悪くなかったから、忘れなくてもいいよ」", speaker:"h", end:true }
+      ],
+      day: {
+        early: [
+          { text:"縁側で麦茶を飲みながら、今日展望台から見えた景色の話をした。" },
+          { text:"「……あの見晴らし、また見たいかも」", speaker:"h", end:true }
+        ],
+        late: [
+          { text:"縁側で麦茶を飲みながら、今日も展望台に登った話をした。" },
+          { text:"「あの坂、もうすっかり慣れた。今日はそんなにきつくなかった」", speaker:"h", end:true }
+        ]
+      },
+      night: {
+        early: [
+          { text:"縁側に座って、今日見た夜空の話をした。" },
+          { text:"「……あの星空、写真じゃ伝わらないやつだった」", speaker:"h", end:true }
+        ],
+        late: [
+          { text:"縁側に座って、今日も見てきた夜空の話をした。" },
+          { text:"「何回見ても、飽きないんだよね、あそこの星空」", speaker:"h", end:true }
+        ]
+      }
+    }},
+    chikurin: { tamaki: {
+      // 特別イベント（よろけて手を握ったまま離さなかった一幕）直後だけの一言。
+      milestone: [
+        { text:"縁側でお茶を飲んでいる間も、環は自分の右手を、ちらちらと見ていた。" },
+        { text:"「……別に、まだ何か感触が残ってるとか、そういうんじゃないから」", speaker:"h" },
+        { text:"「聞いてないけど」", speaker:"player" },
+        { text:"「先に言っておかないと、気になって集中できないでしょ」", speaker:"h", end:true }
+      ],
+      early: [
+        { text:"竹林の涼しさが忘れられないのか、環はまだ少し涼しい顔をしていた。" },
+        { text:"「あそこ、また行きたいかも」", speaker:"h", end:true }
+      ],
+      late: [
+        { text:"竹林の涼しさにはもうすっかり慣れたのか、環は涼しい顔で麦茶を飲んでいた。" },
+        { text:"「あそこ、もう毎日通ってる気がする」", speaker:"h", end:true }
+      ]
+    }},
+    dagashi: { tamaki: {
+      // 特別イベント（ラムネ片手に、誰にも見られない場所が気に入ってると零した回）直後だけの一言。
+      milestone: [
+        { text:"縁側でラムネの空き瓶を軽く振りながら、環はまだあの店の涼しさを引きずっているようだった。" },
+        { text:"「あそこ、東京に帰った後も、たまに思い出しそう」", speaker:"h" },
+        { text:"「気に入ったんだ」", speaker:"player" },
+        { text:"「……うん。素直に、そう思う」", speaker:"h", end:true }
+      ],
+      day: {
+        early: [
+          { text:"環は買ったラムネ菓子を、おばあちゃんにも一つ分けていた。" },
+          { text:"「……美味しかった。また買う」", speaker:"h", end:true }
+        ],
+        late: [
+          { text:"環は買ったラムネ菓子を、当たり前みたいにおばあちゃんにも一つ分けていた。" },
+          { text:"「もう、味は全部把握したかも」", speaker:"h", end:true }
+        ]
+      },
+      night: {
+        early: [
+          { text:"駄菓子屋が閉まっていた話をすると、環は少し可笑しそうにしていた。" },
+          { text:"「……今度は、ちゃんと開いてる時間に行く」", speaker:"h", end:true }
+        ],
+        late: [
+          { text:"駄菓子屋の営業時間の話になると、環は得意げな顔をした。" },
+          { text:"「もう、閉まってる時間くらい覚えたし」", speaker:"h", end:true }
+        ]
+      }
+    }},
+    keiryu: { tamaki: {
+      // 特別イベント（見晴らし場から地元を見下ろし、「いなかったら渡らなかった」と零した回）直後だけの一言。
+      // 成長版・初渡り版どちらの特別イベントの後でも違和感がないよう、「怖がってた過去」への
+      // 直接言及は避け、景色と気持ちの話だけに絞ってある。
+      milestone: [
+        { text:"縁側でおばあちゃんの淹れたお茶を飲みながら、環は珍しく、今日渡った吊り橋の話を自分から切り出した。" },
+        { text:"「……あそこから見た景色、なんかまだ目に焼き付いてる」", speaker:"h" },
+        { text:"「そんなに良かった？」", speaker:"player" },
+        { text:"「うん。……あと、一緒に見られたのも、多分良かった」", speaker:"h", end:true }
+      ],
+      early: [
+        { text:"吊り橋の話をすると、環は少しだけ顔をしかめた。" },
+        { text:"「……次は、もうちょっと覚悟してから行く」", speaker:"h", end:true }
+      ],
+      late: [
+        { text:"吊り橋の話をしても、環はもう涼しい顔をしていた。" },
+        { text:"「……あそこ、最近はそんなに怖くないんだよね」", speaker:"h", end:true }
+      ]
+    }},
+    eki: { tamaki: {
+      // 特別イベント（東京に戻ることを口にした回）直後だけの一言。含みを持たせて終わる。
+      milestone: [
+        { text:"縁側に座っても、環はまだどこか、駅で話したことを考えているようだった。" },
+        { text:"「さっき言ったこと、忘れないでね」", speaker:"h" },
+        { text:"「覚えてるよ」", speaker:"player" },
+        { text:"「……なら、いい」", speaker:"h", end:true }
+      ],
+      early: [
+        { text:"駅の話になると、環はスマホをちらりと見た。" },
+        { text:"「圏外、そんなに悪くないかもって、最近思う」", speaker:"h", end:true }
+      ],
+      late: [
+        { text:"駅の話になると、環はスマホを鞄にしまったままだった。" },
+        { text:"「圏外、もうすっかり慣れちゃった」", speaker:"h", end:true }
+      ]
+    }},
+    hotaru: { tamaki: {
+      early: [
+        { text:"蛍の話をする環の声は、いつもより弾んでいた。" },
+        { text:"「また今度、見に行けたらいいけど」", speaker:"h", end:true }
+      ],
+      late: [
+        { text:"蛍の話をする環の声は、相変わらず弾んでいた。" },
+        { text:"「あの光景、そろそろ焼き付いてきた気がする」", speaker:"h", end:true }
+      ]
+    }},
+    jinja: { tamaki: {
+      // 特別イベント（願い事の半分を明かした回）直後だけの一言。残り半分は引き続き伏せておく。
+      milestone: [
+        { text:"縁側でお茶を飲みながらも、環はどこか機嫌が良さそうに、鼻歌交じりだった。" },
+        { text:"「残りの願い事、そんなに機嫌よさそうな話なんだ」", speaker:"player" },
+        { text:"「……聞こえてた？」", speaker:"h" },
+        { text:"「別に、いいけど。……もう少し、待ってて」", speaker:"h", end:true }
+      ],
+      early: [
+        { text:"神社の話をすると、環は珍しく機嫌が良さそうだった。" },
+        { text:"「静かで、悪くない場所だった」", speaker:"h", end:true }
+      ],
+      late: [
+        { text:"神社の話をすると、環はもう当たり前のように機嫌が良かった。" },
+        { text:"「あそこ、もうお気に入りの場所になったかも」", speaker:"h", end:true }
+      ]
+    }}
+  };
+
+  // 昼/夜、序盤/10日目以降 のどちらの掛け合わせで持たせてあっても、実際の訪問状況に
+  // 合わせて再帰的に絞り込んでいく。{day,night} と {early,late} はどちらが先に
+  // 来ても（片方だけでも）解決できるので、ロケーションごとに必要な粒度だけ書けばいい。
+  function resolveRecapEntry(entry, isNight, isLate){
+    if (!entry) return null;
+    if (Array.isArray(entry)) return entry;
+    if (entry.day || entry.night){
+      const branch = isNight ? (entry.night || entry.day) : (entry.day || entry.night);
+      return resolveRecapEntry(branch, isNight, isLate);
+    }
+    if (entry.early || entry.late){
+      const branch = isLate ? (entry.late || entry.early) : (entry.early || entry.late);
+      return resolveRecapEntry(branch, isNight, isLate);
+    }
+    return null;
+  }
+
+  function renderRecapLines(lines, isNight){
+    const heroine = HEROINES.find(hh => hh.id === selectedHeroineId);
+    const h = heroine ? heroine.name : "";
+    return lines.map(entry => {
+      // 夜枠の振り返り（縁側）は、背景も夜のおばあちゃん家にする
+      const beat = { bg: isNight ? "obaachanNight" : "obaachan", sprite:true, text: entry.text };
+      if (entry.speaker === "h"){ beat.speaker = h; }
+      else if (entry.speaker === "player"){ beat.speaker = playerName; beat.player = true; }
+      if (entry.end){ beat.end = true; beat.ctaLabel = "地図へ戻る"; }
+      return beat;
+    });
+  }
+
+  // 「序盤/10日目以降」という日数基準では拾いきれない場所向けの例外テーブル。
+  // 例えば渓流は、怖がる描写がslots[0]（吊り橋を渡るその場面）にしか無く、
+  // slots[1]/[2]やrepeat[]は最初から怖がらない河原の話なので、日数ではなく
+  // 「直前に見せた内容がslots[0]の初回だったかどうか」で温度感を決める必要がある。
+  // ctxが渡されない呼び出し（10日目以降の特別イベント直後など）では常にlate扱い。
+  const RECAP_LATE_OVERRIDE = {
+    keiryu: (ctx) => !(ctx && ctx.slot === 0 && ctx.firstForSlot)
+  };
+
+  function buildRecapBeats(locId, isNight, ctx){
+    if (!locId) return null;
+    const table = RECAP_LINES[locId];
+    if (!table) return null;
+    const entryTable = table[selectedHeroineId];
+    if (!entryTable) return null;
+    // 節目（day10+特別イベント）直後専用の一言。用意があればそれを最優先で使い、
+    // 通常のearly/late分岐には流さない。
+    if (ctx && ctx.milestone && entryTable.milestone){
+      return renderRecapLines(entryTable.milestone, isNight);
+    }
+    const overrideFn = RECAP_LATE_OVERRIDE[locId];
+    const isLate = overrideFn ? overrideFn(ctx) : dayCount >= 10;
+    const lines = resolveRecapEntry(entryTable, isNight, isLate);
+    if (!lines) return null;
+    return renderRecapLines(lines, isNight);
+  }
+
+  // 生き物との遭遇（確率イベント）。好感度の表現ではなく、ただの自然描写なので、
+  // 10日目より前でも後でも関係なく差し込める。ただし環の反応の温度感（テンション）だけ、
+  // 日数で書き分ける：9日目までは素っ気なく、10日目以降は素直に喜ぶ。
+  // desc/early/lateはそれぞれ配列。同じ場所で何度も生き物に出会っても毎回同じ台詞に
+  // ならないよう、creatureEncounterCounts[loc.id]（実際に発生した回数）を添字にして
+  // 少しずつ描写を進行させる（配列末尾に達したら、それ以降はずっと最後の要素を使い回す）。
+  const CREATURE_ENCOUNTERS = {
+    keiryu: {
+      desc: [
+        "水面すれすれを、鮮やかな青い影が一直線に飛び去った。",
+        "水面すれすれを、さっきと同じ鮮やかな青い影が横切っていった。",
+        "見慣れたはずの青い影が、また水面すれすれを飛んでいった。"
+      ],
+      early: [
+        "「……今の、鳥？　やけに綺麗な色してたけど」",
+        "「あの鳥、カワセミっていうんだって。後で調べた」",
+        "「またカワセミだ。……ここ、縄張りなのかもね」"
+      ],
+      late: [
+        "「見た！？　今の絶対カワセミだよね！？」",
+        "「やっぱりカワセミだ。名前知ってから、なんか特別に見える」",
+        "「またいる。……この川、カワセミの縄張りなのかもね」"
+      ]
+    },
+    obaachan: {
+      desc: [
+        "庭先を、尾を上下に振りながら、白黒の鳥が忙しなく歩き回っていた。",
+        "庭先で、あの尾を振る白黒の鳥が、また忙しなく歩き回っていた。",
+        "庭先では今日も、すっかり見慣れた白黒の鳥が尾を振っていた。"
+      ],
+      early: [
+        "「……あの鳥、さっきからずっとお尻振ってるね」",
+        "「あの鳥、セグロセキレイっていうんだって。おばあちゃんが教えてくれた」",
+        "「あ、またセグロセキレイだ。……なんかもう、顔馴染みって感じ」"
+      ],
+      late: [
+        "「あの鳥、今日も来てる。……なんか、ちょっと嬉しい」",
+        "「セグロセキレイ、だっけ。おばあちゃんに教わってから、名前で呼べるようになった」",
+        "「今日もセグロセキレイ。……この庭、すっかり縄張りにされてるね」"
+      ]
+    },
+    chikurin: {
+      desc: [
+        "藪の奥から、けたたましい鳥の鳴き声が響いた。",
+        "藪の奥から、また同じけたたましい鳴き声が響いた。",
+        "藪の奥で、聞き覚えのある鳴き声がけたたましく響いた。"
+      ],
+      early: [
+        "「……なにこの声、鳥？　うるさ」",
+        "「またこの声だ。コジュケイっていうらしいけど」",
+        "「あ、コジュケイだ。……もう慣れた」"
+      ],
+      late: [
+        "「あ、またコジュケイだ。……最近、鳴き声だけで分かるようになってきたかも」",
+        "「このけたたましさ、なんか聞くとホッとするんだよね」",
+        "「コジュケイの声がしないと、逆に物足りない気がする」"
+      ]
+    },
+    dagashi: {
+      desc: [
+        "店先の日陰で、店の看板猫が丸くなって寝ていた。",
+        "店先の日陰で、あの看板猫がまた丸くなって寝ていた。",
+        "店先の定位置で、看板猫が今日も丸くなっていた。"
+      ],
+      early: [
+        "「……この猫、いつもここにいるよね」",
+        "「この猫、名前とかあるのかな。今度聞いてみようかな」",
+        "「また寝てる。……もう、ここの一部だよね、これ」"
+      ],
+      late: [
+        "「今日も寝てる。……名前とか、あるのかな」",
+        "「そういえば、この猫『タマ』って名前らしいよ。店の人に聞いた」",
+        "「タマ、今日も平和そう。……見てるとちょっと落ち着く」"
+      ]
+    },
+    eki: {
+      desc: [
+        "軒先のツバメの巣から、雛の鳴き声が聞こえてきた。",
+        "軒先の巣から、また雛たちの鳴き声が聞こえてきた。",
+        "軒先の巣では、雛たちの声がすっかり大きくなっていた。"
+      ],
+      early: [
+        "「……ツバメの巣なんて、初めて近くで見た」",
+        "「あの雛たち、また鳴いてる。……元気そうでよかった」",
+        "「そろそろ巣立ちそうだね、あの子たち」"
+      ],
+      late: [
+        "「あの雛、また大きくなった気がする」",
+        "「毎日見てると、成長が分かって面白いね」",
+        "「そろそろ巣立ちそう。……なんか、ちょっと寂しいかも」"
+      ]
+    },
+    jinja: {
+      desc: [
+        "境内の木の幹に、大きなカブトムシが一匹しがみついていた。",
+        "境内の同じ木に、また大きなカブトムシがしがみついていた。",
+        "境内のあの木では、今日もカブトムシが幹にしがみついていた。"
+      ],
+      early: [
+        "「……昆虫とか、正直苦手なんだけど」",
+        "「また同じとこにいる。……この木、よっぽど気に入られてるんだね」",
+        "「もう慣れたけど、やっぱりでかいよね、これ」"
+      ],
+      late: [
+        "「意外と、見つけると嬉しいもんだね、これ」",
+        "「この木、カブトムシの特等席になってるね」",
+        "「今日もいた。……なんか、会えると嬉しいかも」"
+      ]
+    },
+    tenbo: {
+      descDay: [
+        "遠くの空を、トビが輪を描くように旋回していた。",
+        "遠くの空で、また同じようにトビが輪を描いていた。",
+        "遠くの空では、今日もトビが悠々と旋回していた。"
+      ],
+      descNight: [
+        "どこか遠くで、フクロウの低い鳴き声が響いた。",
+        "どこか遠くから、また同じフクロウの声が響いてきた。",
+        "どこか遠くで、聞き覚えのあるフクロウの声が響いた。"
+      ],
+      early: [
+        "「……あれ、何？」",
+        "「また同じやつかな、あれ」",
+        "「もうすっかり見慣れた光景だね」"
+      ],
+      late: [
+        "「……なんか、こういうのにも慣れてきたかも」",
+        "「この景色、飽きないんだよね、不思議と」",
+        "「毎回見ちゃう。……ここからの眺め、本当に好きかも」"
+      ]
+    },
+    hotaru: {
+      // 田んぼ・用水路ならではの、夜のカエルの合唱。夜バージョンの背景の時だけ発生させる。
+      desc: [
+        "田んぼの方から、カエルの大合唱が一斉に響いてきた。",
+        "田んぼの方から、また同じカエルの大合唱が響いてきた。",
+        "田んぼの方では、今夜も変わらずカエルが大合唱していた。"
+      ],
+      early: [
+        "「……うるさいけど、嫌いじゃないかも」",
+        "「今日も元気だね、この子たち」",
+        "「もうこの音、聞かないと逆に静かすぎる気がする」"
+      ],
+      late: [
+        "「この音、東京帰ったら絶対恋しくなるやつだ」",
+        "「毎晩聞いてるはずなのに、全然飽きないんだよね」",
+        "「この鳴き声、もう夏の記憶とセットになってる気がする」"
+      ]
+    }
+  };
+
+  // 配列インデックスの安全な取得。countが配列長を超えたら最後の要素を使い回す。
+  function pickCreatureVariant(arr, count){
+    if (!Array.isArray(arr) || !arr.length) return "";
+    return arr[Math.min(count, arr.length - 1)];
+  }
+
+  function maybeAppendCreatureEncounter(loc, beats, chance, isFirstVisit){
+    if (selectedHeroineId !== "tamaki" || !beats || !beats.length) return beats;
+    // 初回訪問のシーン（＝その場所に来るのが初めて、という前提で書かれた内容）には付随させない。
+    // 「……いつもここにいるよね」のような、通い慣れている前提の一言が混ざると、
+    // 初訪問の温度感と矛盾してしまうため。
+    if (isFirstVisit) return beats;
+    const entry = CREATURE_ENCOUNTERS[loc.id];
+    if (!entry) return beats;
+    if (Math.random() >= (chance != null ? chance : 0.3)) return beats;
+
+    const lastBeat = beats[beats.length - 1];
+    const bg = lastBeat.bg || loc.id;
+
+    if (loc.id === "hotaru" && bg !== "hotaruNight") return beats; // カエルの合唱は夜限定
+
+    // この場所で今まで何回発生したか（今回が何回目の描写になるか）を取得。
+    const count = creatureEncounterCounts[loc.id] || 0;
+
+    let desc;
+    if (loc.id === "tenbo"){
+      desc = pickCreatureVariant((bg === "tenboNight") ? entry.descNight : entry.descDay, count);
+    } else {
+      desc = pickCreatureVariant(entry.desc, count);
+    }
+
+    const heroine = HEROINES.find(hh => hh.id === "tamaki");
+    const h = heroine ? heroine.name : "";
+    const line = pickCreatureVariant(dayCount >= 10 ? entry.late : entry.early, count);
+
+    // 実際に発生させると決まったので、次回のバリエーションが進むようカウントを進める。
+    creatureEncounterCounts[loc.id] = count + 1;
+
+    const wasEnd = !!lastBeat.end;
+    const ctaLabel = lastBeat.ctaLabel;
+    delete lastBeat.end;
+    delete lastBeat.ctaLabel;
+
+    const extra = [
+      { bg, sprite:true, text: desc },
+      { bg, sprite:true, speaker:h, text: line }
+    ];
+    if (wasEnd){
+      extra[extra.length - 1].end = true;
+      extra[extra.length - 1].ctaLabel = ctaLabel || "地図へ戻る";
+    }
+    return beats.concat(extra);
+  }
+
+  function setProBg(key){
+    if (key === proCurrentBg) return;
+    proCurrentBg = key;
+    proBg.style.opacity = 0;
+    setTimeout(() => {
+      proBg.src = IMG[key];
+      proBg.style.opacity = 1;
+    }, 220);
+  }
+
+  // キャラの表情差分（照れ・嬉しいポーズなど）を切り替える時、背景と同じ要領で
+  // 一瞬フェードアウト→差し替え→フェードインさせる。ポーズ間の切り替えを滑らかにするため。
+  let proSpriteFadeTimer = null;
+  function setProSprite(src){
+    if (src === proCurrentSprite) return;
+    proCurrentSprite = src;
+    // テキスト送りが早い時に前のフェードが残っていると、切り替えが重なってちらつくので、
+    // 保留中のタイマーがあればキャンセルしてから新しいフェードを仕込む。
+    if (proSpriteFadeTimer){
+      clearTimeout(proSpriteFadeTimer);
+      proSpriteFadeTimer = null;
+    }
+    if (!proSprite.classList.contains("show")){
+      // まだ画面に出ていない（シーン開始時など）場合はフェード不要でそのまま反映
+      proSprite.src = src;
+      return;
+    }
+    proSprite.style.opacity = 0;
+    proSpriteFadeTimer = setTimeout(() => {
+      proSprite.src = src;
+      // インラインの上書きを外して.showクラス側のopacity:1に戻す
+      // （後でシーンが終わってshowが外れた時、正しくフェードアウトできるようにするため）
+      proSprite.style.opacity = "";
+      proSpriteFadeTimer = null;
+    }, 180);
+  }
+
+  function renderProBeat(){
+    const beat = proBeats[proIndex];
+    setProBg(beat.bg);
+    proBg.classList.toggle("dusk", !!beat.dusk);
+    prologueScreen.classList.toggle("flashback", !!beat.flashback);
+    if (beat.fireflies){
+      if (!proFireflyField.childElementCount) spawnFireflies(proFireflyField);
+    } else {
+      proFireflyField.innerHTML = "";
+    }
+    const activeHeroine = HEROINES.find(hh => hh.id === selectedHeroineId);
+    const overrideSprite = beat.spriteOverride && IMG[beat.spriteOverride];
+    const targetSprite = overrideSprite || (activeHeroine && activeHeroine.sprite) || IMG.tamakiSprite;
+    const wasShown = proSprite.classList.contains("show");
+    proSprite.classList.toggle("show", !!beat.sprite);
+    if (!beat.sprite){
+      // 非表示にする時：src(表情/衣装)もサイズ(emphasis)も、今表示している状態のまま変えない。
+      // ここで変えてしまうと、.showが外れてフェードアウトしている最中に、
+      // 一瞬別の絵/サイズ（例：私服姿・縮んだ制服）が見えてしまうため。
+      // 見えなくなった後の実際の状態は、次にsprite:trueなビートが来た時にまとめて反映する。
+      if (proSpriteFadeTimer){ clearTimeout(proSpriteFadeTimer); proSpriteFadeTimer = null; }
+    } else if (!wasShown){
+      // これから表示し始める時は、既存の.showクラスのフェードインがそのまま効くので
+      // 独自クロスフェードを使わずそのまま反映する。サイズも透明な状態のうちに即反映してよい。
+      if (proSpriteFadeTimer){ clearTimeout(proSpriteFadeTimer); proSpriteFadeTimer = null; }
+      proCurrentSprite = targetSprite;
+      proSprite.src = targetSprite;
+      proSprite.style.opacity = "";
+      proSprite.classList.toggle("emphasis", !!beat.emphasis);
+    } else {
+      // シーン内でポーズだけ切り替わる場合（表情差分など）は一瞬フェードしてから差し替える
+      setProSprite(targetSprite);
+      proSprite.classList.toggle("emphasis", !!beat.emphasis);
+    }
+    // 夜背景（○○Night）全般で、キャラへ夜用のフィルターをかける
+    proSprite.classList.toggle("night", !!(beat.bg && beat.bg.endsWith("Night")));
+
+    if (beat.speaker){
+      proName.textContent = beat.speaker;
+      proName.classList.toggle("is-player", !!beat.player);
+      proName.style.display = "inline-block";
+    } else {
+      proName.style.display = "none";
+    }
+    // その場の会話ではなく、スマホのメッセージ/通知を表示するビート用の見た目切り替え
+    proName.classList.toggle("notification", !!beat.notification);
+    proBox.classList.toggle("notification", !!beat.notification);
+
+    proCta.classList.add("hidden");
+    proNext.style.display = beat.end ? "none" : "block";
+
+    if (beat.choices){
+      proNext.style.display = "none";
+      renderChoices(beat.choices);
+    } else {
+      proChoices.classList.add("hidden");
+      proChoices.innerHTML = "";
+    }
+
+    // 会話中の顔アイコン（faceInset）は廃止。テキスト＋立ち絵だけで視線誘導先を絞るため、
+    // proFaceInset要素自体は残しつつ、常に非表示のままにする。
+    proFaceInset.classList.remove("show");
+
+    // 金文字/青文字の締め一言は、枠の中で縦方向にも中央に来るようにする。
+    proBox.classList.toggle("gold", !!beat.gold);
+    proBox.classList.toggle("blue", !!beat.blue);
+    proText.classList.remove("rise");
+    proText.classList.toggle("gold", !!beat.gold);
+    proText.classList.toggle("blue", !!beat.blue);
+    proText.textContent = beat.text;
+    void proText.offsetWidth; // restart animation
+    proText.classList.add("rise");
+
+    if (beat.end){
+      proCta.textContent = beat.ctaLabel || "つづける";
+      proCta.classList.remove("hidden");
+    }
+  }
+
+  function advancePrologue(){
+    const beat = proBeats[proIndex];
+    if (!beat || beat.end || beat.choices) return;
+    if (proIndex < proBeats.length - 1){
+      proIndex++;
+      renderProBeat();
+    }
+  }
+
+  function renderChoices(choices){
+    proChoices.innerHTML = "";
+    choices.forEach(choice => {
+      const btn = document.createElement("button");
+      btn.className = "pro-choice-btn";
+      btn.textContent = choice.label;
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        selectChoice(choice);
+      });
+      proChoices.appendChild(btn);
+    });
+    proChoices.classList.remove("hidden");
+  }
+
+  function selectChoice(choice){
+    const branch = choice.beats || [];
+    proBeats = proBeats.slice(0, proIndex + 1).concat(branch, proBeats.slice(proIndex + 1));
+    proChoices.classList.add("hidden");
+    proChoices.innerHTML = "";
+    proIndex++;
+    renderProBeat();
+  }
+
+  function playSequence(beats, onEnd){
+    proBeats = beats;
+    proIndex = 0;
+    proCurrentBg = "";
+    proOnEnd = onEnd;
+    topbar.classList.add("hidden");
+    mapFooter.classList.add("hidden");
+    mapScreen.classList.add("hidden");
+    prologueScreen.classList.remove("hidden");
+    renderProBeat();
+  }
+
+  prologueScreen.addEventListener("click", (e) => {
+    if (e.target === proSkip || e.target === proCta) return;
+    if (e.target.closest && e.target.closest("#proChoices")) return;
+    const beat = proBeats[proIndex];
+    if (beat && beat.choices) return;
+    if (beat && beat.end){
+      if (proOnEnd) proOnEnd();
+      return;
+    }
+    advancePrologue();
+  });
+  proCta.addEventListener("click", (e) => { e.stopPropagation(); if (proOnEnd) proOnEnd(); });
+  proSkip.addEventListener("click", (e) => { e.stopPropagation(); if (proOnEnd) proOnEnd(); });
+
+  const hotspotLayer = document.getElementById("hotspotLayer");
+  const mapScreen    = document.getElementById("mapScreen");
+  const sceneScreen  = document.getElementById("sceneScreen");
+  const sceneBg      = document.getElementById("sceneBg");
+  const sceneBgBlur  = document.getElementById("sceneBgBlur");
+  const sceneCardWrap= document.getElementById("sceneCardWrap");
+  const sceneCard    = document.getElementById("sceneCard");
+  const sceneTitle   = document.getElementById("sceneTitle");
+  const sceneDesc    = document.getElementById("sceneDesc");
+  const sceneTag     = document.getElementById("sceneTag");
+  const fireflyField = document.getElementById("fireflies");
+  const proFireflyField = document.getElementById("proFireflies");
+  const backBtn      = document.getElementById("backBtn");
+  const locReact     = document.getElementById("locReact");
+  const locReactIcon = document.getElementById("locReactIcon");
+  const locReactText = document.getElementById("locReactText");
+
+  const visited = new Set();
+  let fireflyTimer = null;
+  let pendingLoc = null;
+  let pendingEl = null;
+
+  function rand(min, max){ return min + Math.random() * (max - min); }
+
+  function spawnFireflies(target){
+    const field = target || fireflyField;
+    field.innerHTML = "";
+    const n = 42, baseSize = 3.2, blinkBase = 3.0, driftBase = 14, flyRatio = 0.10;
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < n; i++){
+      const wrap = document.createElement("div");
+      wrap.className = "firefly-wrap";
+      const depth = Math.random();
+      const size  = (baseSize * (0.55 + depth * 0.9)).toFixed(2);
+      const blur  = (1.6 - depth * 1.2).toFixed(2);
+      wrap.style.left = rand(2, 96) + "%";
+      wrap.style.top  = rand(10, 86) + "%";
+
+      const isFlying = Math.random() < flyRatio;
+      if (isFlying){
+        wrap.classList.add("is-flying");
+        const driftDur = rand(driftBase * 0.7, driftBase * 1.4).toFixed(1);
+        wrap.style.animationDuration = driftDur + "s";
+        wrap.style.animationDelay = (-rand(0, driftDur)).toFixed(1) + "s";
+        const spread = 18 + depth * 26;
+        wrap.style.setProperty("--dx1", rand(-spread, spread).toFixed(1) + "px");
+        wrap.style.setProperty("--dy1", rand(-spread, spread).toFixed(1) + "px");
+        wrap.style.setProperty("--dx2", rand(-spread, spread).toFixed(1) + "px");
+        wrap.style.setProperty("--dy2", rand(-spread * 0.6, spread * 0.6).toFixed(1) + "px");
+        wrap.style.setProperty("--dx3", rand(-spread, spread).toFixed(1) + "px");
+        wrap.style.setProperty("--dy3", rand(-spread, spread).toFixed(1) + "px");
+      }
+
+      const dot = document.createElement("div");
+      dot.className = "firefly-dot";
+      dot.style.width  = size + "px";
+      dot.style.height = size + "px";
+      dot.style.filter = `blur(${blur}px)`;
+      dot.style.opacity = (0.55 + depth * 0.45).toFixed(2);
+      const blinkDur = rand(blinkBase * 0.75, blinkBase * 1.3).toFixed(1);
+      dot.style.animationDuration = blinkDur + "s";
+      dot.style.animationDelay = (-rand(0, blinkDur)).toFixed(1) + "s";
+
+      wrap.appendChild(dot);
+      frag.appendChild(wrap);
+    }
+    field.appendChild(frag);
+  }
+
+  // 環のロケーションイベントは、訪問回数ではなく「1日3枠のうちどの行動枠で来たか」で内容を出し分ける。
+  // slots[0]=1枠目、slots[1]=2枠目、slots[2]=3枠目(夜スロット、必ず夜)。同じ枠に再訪した場合は repeat を順に消化する。
+  const LOCATION_EVENTS = {
+    tenbo: {
+      tamaki: {
+        slots: [
+          [
+            { text:"展望台からの眺めに、環はしばらく黙って見入っていた。" },
+            { text:"「……こういうの、ちゃんと見たの、初めてかも」", speaker:"h" },
+            { text:"スマホを構えることも忘れて、彼女はただ景色を見つめていた。", end:true }
+          ],
+          [
+            { text:"展望台に着いたのは、まだ日が高い時間だった。汗を拭いながら、環は先に頂上へたどり着いていた。" },
+            { text:"「……思ったより、見える」", speaker:"h" },
+            { text:"「言ったでしょ、見晴らしいいって」", speaker:"player" },
+            { text:"「バカにしてたわけじゃないけど、想像以上」", speaker:"h" },
+            { text:"目を細めて遠くを見渡す横顔は、いつもスマホの画面を見ている時とは違う表情をしていた。" },
+            { text:"「あそこ、多分、駅だよね？　こんなに小さく見えるんだ」", speaker:"h" },
+            { text:"「毎日通ってる場所も、ここから見ると全然違う」", speaker:"player" },
+            { text:"「……うん。なんか、色々どうでもよくなる高さ」", speaker:"h" },
+            { text:"風が吹き抜けて、環の髪をふわりと持ち上げた。", end:true }
+          ],
+          [
+            { text:"夜の枠に選んだのは、展望台だった。坂道を上る足取りは、思ったより軽かった。", bg:"tenbo", dusk:true },
+            { text:"陽はすでに傾き、村全体がオレンジと群青の境目に沈もうとしていた。", bg:"tenbo", dusk:true },
+            { text:"環はいつものように、スマホを片手に黙って歩いていた。だが、その画面を見る時間は、日を追うごとに短くなっている気がした。", bg:"tenbo", dusk:true },
+            { text:"「……この坂、思ったよりきつい」", speaker:"h", bg:"tenbo", dusk:true },
+            { text:"「学校の階段より？」", speaker:"player", bg:"tenbo", dusk:true },
+            { text:"「学校の階段は、上ったら教室があるだけでしょ。ここは……」", speaker:"h", bg:"tenbo", dusk:true },
+            { text:"言葉を切って、環は顎で頂上のほうを示した。上りきった先に広がる景色は、まだ見えていないのに。", bg:"tenbo", dusk:true },
+            { text:"展望台に着く頃には、空はすっかり群青から黒へと変わっていた。", bg:"tenboNight" },
+            { text:"街灯ひとつない稜線の向こうに、星が競うようにひしめいていた。", bg:"tenboNight" },
+            { text:"「……前より、増えてる気がする」", speaker:"h", bg:"tenboNight" },
+            { text:"「星の数？」", speaker:"player", bg:"tenboNight" },
+            { text:"「ばか、そんなわけないでしょ。……見る余裕が、増えてるってこと」", speaker:"h", bg:"tenboNight" },
+            { text:"珍しく、環はベンチに腰を下ろした。いつもなら立ったまま眺めるだけなのに。", bg:"tenboNight" },
+            { text:"隣に座っていいものか迷っていると、環が視線も動かさずに、ベンチの端を軽く叩いた。", bg:"tenboNight" },
+            { text:"「……座れば？」", speaker:"h", bg:"tenboNight" },
+            { text:"促されるまま、少し距離を空けて腰を下ろした。夜風が思ったより冷たかった。", bg:"tenboNight" },
+            { text:"風向きが変わった拍子に、彼女の方からふわりと甘いにおいがした。柄にもなく、心臓が小さく跳ねる。", bg:"tenboNight" },
+            { text:"学園一の美少女、なんて大層な呼び名で語られる相手と、こんな近さで夜を分け合う日が来るなんて。少し前の自分なら、絶対に信じなかった。", bg:"tenboNight" },
+            { text:"「東京にいたときも、星とか見てた？」", speaker:"player", bg:"tenboNight" },
+            { text:"「見てないよ、そんな暇。……っていうか、見えないし」", speaker:"h", bg:"tenboNight" },
+            { text:"環は膝を抱えて、少しだけ声のトーンを落とした。", bg:"tenboNight" },
+            { text:"「毎日、何かしら発信して、反応見て、また発信して。気づいたら、空とか見る時間、なくなってた」", speaker:"h", bg:"tenboNight" },
+            { text:"「学校一の美人、って呼ばれるの、そんなにしんどい？」", speaker:"player", bg:"tenboNight" },
+            { text:"環はしばらく黙っていた。答えを探しているというより、答えるかどうかを迷っているような沈黙だった。", bg:"tenboNight" },
+            { text:"「……しんどいっていうか。ずっと採点されてる感じ、かな」", speaker:"h", bg:"tenboNight" },
+            { text:"「なにを着てても、なにを言っても、誰かに見られて、勝手に採点される。可愛いとか、感じ悪いとか、痛いとか」", speaker:"h", bg:"tenboNight" },
+            { text:"「……ここにいると、それが全部、意味なくなる気がする」", speaker:"h", bg:"tenboNight" },
+            { text:"「見てる人、いないから？」", speaker:"player", bg:"tenboNight" },
+            { text:"「うん。……あなたはいるけど」", speaker:"h", bg:"tenboNight" },
+            { text:"言った本人が、一番驚いたような顔をしていた。", bg:"tenboNight" },
+            { text:"「今の、忘れて」", speaker:"h", bg:"tenboNight" },
+            { text:"「無理。一言一句覚えた」", speaker:"player", bg:"tenboNight" },
+            { text:"「うざ」", speaker:"h", bg:"tenboNight" },
+            { text:"そう言った声に、いつもの刺はなかった。かわりに、小さく笑う気配がした。", bg:"tenboNight" },
+            { text:"しばらく二人とも黙って、星だけを見ていた。沈黙が、気まずくなかった。", bg:"tenboNight" },
+            { text:"「……ねえ」", speaker:"h", bg:"tenboNight" },
+            { text:"「何」", speaker:"player", bg:"tenboNight" },
+            { text:"「圏外って、悪くないね」", speaker:"h", bg:"tenboNight" },
+            { text:"振り向いた環の顔には、学校で見せる作り物めいた笑顔とは違う、ただの笑顔があった。", bg:"tenboNight", end:true }
+          ]
+        ],
+        repeat: [
+          [
+            { text:"またこの時間の展望台に立つと、二人の間に沈黙があっても気まずくなかった。" },
+            { text:"「……ここ、好きかも」", speaker:"h" },
+            { text:"ぽつりと零れた本音に、彼女自身が一番驚いているようだった。", end:true }
+          ],
+          [
+            { text:"何度目かの展望台は、もう景色にすっかり見慣れてしまっていた。" },
+            { text:"「……ここも、もうすっかり馴染みの場所になったね」", speaker:"h" },
+            { text:"当たり前のように隣に立つ距離感に、二人とも何も言わなかった。", end:true }
+          ],
+          [
+            { text:"何度目かの展望台。もう数えるのをやめていた。" },
+            { text:"「ここ、よく来るよね、私たち」", speaker:"h" },
+            { text:"「私たち」という言い方に、環自身は気づいていないようだった。", end:true }
+          ],
+          [
+            { text:"展望台から見下ろすと、田んぼの上を渡る風の筋が、緑の波になって流れていくのが見えた。" },
+            { text:"「あれ、風が見えるみたいで面白いね」", speaker:"h" },
+            { text:"「風って、目に見えないはずなのにね」", speaker:"player" },
+            { text:"「稲が教えてくれてるんだよ、たぶん」", speaker:"h" },
+            { text:"どこか得意げなその言い方に、彼女なりの発見があったのが伝わってきた。", end:true }
+          ],
+          [
+            { text:"またこの坂を上ると、足取りは、初めての時よりずっと軽かった。" },
+            { text:"「……前も思ったけど、この坂、地味にきつい」", speaker:"h" },
+            { text:"「学校の階段より？」", speaker:"player" },
+            { text:"「学校の階段は、上ったら教室があるだけでしょ。ここは……まあ、悪くないけど」", speaker:"h" },
+            { text:"文句を言うわりに、足を止める気配はどこにもなかった。", end:true }
+          ]
+        ]
+      }
+    },
+    chikurin: {
+      tamaki: {
+        slots: [
+          [
+            { text:"竹林の小道に足を踏み入れた瞬間、外の音が急に遠のいた気がした。" },
+            { text:"「……静か」", speaker:"h" },
+            { text:"呟いた声が、思ったよりよく響いた。" },
+            { text:"「虫の声しかしないもんね」", speaker:"player" },
+            { text:"「そうじゃなくて。……スマホの通知音がしないってこと」", speaker:"h" },
+            { text:"その言葉に、思わず彼女の顔を見た。" },
+            { text:"「学校でも、家でも、電車の中でも。……気づいたら、ずっと何かしら鳴ってる」", speaker:"h" },
+            { text:"「ここ、初めて、それが無い場所かもしれない」", speaker:"h" },
+            { text:"彼女はスマホをポケットの奥にしまい直した。仕草だけで、それが特別なことだとわかった。" },
+            { text:"「静かすぎて、逆に落ち着かなかったりしない？」", speaker:"player" },
+            { text:"「……最初はね。でも、意外と平気」", speaker:"h" },
+            { text:"竹の間から差し込む光が、揺れるたびに彼女の頬を撫でていた。" },
+            { text:"「静かなの、悪くないね」", speaker:"h" },
+            { text:"いつもの澄ました声より、ほんの少しだけ柔らかかった。", end:true }
+          ],
+          [
+            { text:"竹林の小道も、この時間に来ると迷わず歩けた。" },
+            { text:"「ここ、涼しいから好き」", speaker:"h" },
+            { text:"前置きも言い訳もない、ただの本音だった。", end:true }
+          ],
+          [
+            { text:"夜の竹林は、どちらからともなく足を止めて、その場に座り込んだ。" },
+            { text:"虫の声だけが、月明かりの落ちる小道に響いていた。" },
+            { text:"会話らしい会話もないまま、ただその音だけが辺りを満たしていた。" },
+            { text:"気まずさを埋めようと何か言いかけて、やめた。環も、特に何かを求めている様子はなかった。" },
+            { text:"しばらくして、環がぽつりと呟いた。" },
+            { text:"「……誰かと黙ってるのが平気なの、初めてかも」", speaker:"h", spriteOverride:"tamakiCasualDHappy", end:true }
+          ]
+        ],
+        repeat: [
+          [
+            { text:"環は竹の幹に軽く触れながら、ゆっくり歩いていた。" },
+            { text:"「……こういう時間、悪くないね」", speaker:"h" },
+            { text:"いつもの都会顔が、少しだけ緩んでいた。", end:true }
+          ],
+          [
+            { text:"竹林の小道も、すっかり勝手知ったる道になっていた。" },
+            { text:"「……ここも、馴染みの場所になってきたかも」", speaker:"h" },
+            { text:"迷わず歩く足取りが、何よりの証拠だった。", end:true }
+          ],
+          [
+            { text:"竹林に向かう足が、もう考えるより先に動くようになっていた。" },
+            { text:"「ここ、よく来るよね」", speaker:"h" },
+            { text:"わざわざ確認するまでもない、当たり前の習慣になっていた。", end:true }
+          ],
+          [
+            { text:"竹林の奥から、カラスとは違う、聞き慣れない鳥の声が響いた。" },
+            { text:"「今の、なんて鳥だろう」", speaker:"h" },
+            { text:"「詳しくないから分からないけど、可愛い声だったね」", speaker:"player" },
+            { text:"「……ふーん、可愛いんだ」", speaker:"h" },
+            { text:"何が引っかかったのか、環は妙に念を押すような言い方をした。", end:true }
+          ]
+        ]
+      }
+    },
+    dagashi: {
+      tamaki: {
+        slots: [
+          [
+            { text:"古びた引き戸を開けると、埃っぽい木の匂いと、駄菓子特有の甘い匂いが混ざって漂ってきた。" },
+            { text:"環は店内を見渡して、珍しく足を止めた。" },
+            { text:"「……こういうお店、来たことない」", speaker:"h" },
+            { text:"「意外。近くになかった？」", speaker:"player" },
+            { text:"「無いことはないけど。……こういうところで買い物する機会、なかったから」", speaker:"h" },
+            { text:"何気ない言い方だったが、そこには小さな距離感が滲んでいた。" },
+            { text:"棚に並ぶ駄菓子を、環は値札を確認しながら物珍しそうに眺めていた。" },
+            { text:"「……これ、一個十円？」", speaker:"h" },
+            { text:"「安いでしょ」", speaker:"player" },
+            { text:"「安いとかいうレベルじゃない。……逆に不安になる値段」", speaker:"h" },
+            { text:"そう言いつつ、視線はしっかりラムネ菓子の袋に釘付けだった。" },
+            { text:"迷った末に選んだのは、意外と子供っぽい味のラムネ菓子だった。" },
+            { text:"「……悪くない」", speaker:"h" },
+            { text:"口の中で弾ける甘さに、彼女は珍しく子供みたいな顔をしていた。", end:true }
+          ],
+          [
+            { text:"夏本番の暑さに耐えかねて、駄菓子屋の軒先でかき氷を買うことにした。" },
+            { text:"小さな手動の機械で、店主のおばちゃんが手際よく氷を削っていく。" },
+            { text:"「……何味にする？」", speaker:"h" },
+            { text:"「環は？」", speaker:"player" },
+            { text:"「ブルーハワイ」", speaker:"h" },
+            { text:"「味、想像つかないやつ選ぶよね」", speaker:"player" },
+            { text:"「これ、青いだけで味は普通においしいの。偏見やめて」", speaker:"h" },
+            { text:"受け取ったかき氷は、見た目通り鮮やかな青だった。" },
+            { text:"一口食べた瞬間、環の顔が固まった。" },
+            { text:"「……いった」", speaker:"h" },
+            { text:"「頭？」", speaker:"player" },
+            { text:"「頭。……なんで毎回、忘れて一気に食べるんだろう」", speaker:"h" },
+            { text:"こめかみを押さえながら悶える姿は、いつもの澄ました環とは程遠かった。" },
+            { text:"「ゆっくり食べなよ」", speaker:"player" },
+            { text:"「わかってる。……わかってるけど、溶ける前に食べたくなるじゃん」", speaker:"h" },
+            { text:"そう言いながらも、次のひとくちは、心なしか慎重だった。" },
+            { text:"「……はい、一口あげる。ブルーハワイ、味わかるようになって」", speaker:"h" },
+            { text:"差し出されたスプーンには、彼女なりの小さな譲歩が乗っていた。", end:true }
+          ],
+          [
+            { text:"夜の駄菓子屋に着くと、シャッターがしっかり下ろされていた。" },
+            { text:"「……閉まってる」", speaker:"h" },
+            { text:"「そりゃ、こんな時間だしね」", speaker:"player" },
+            { text:"環は少し残念そうにシャッターを眺めていたが、すぐに気を取り直したように歩き出した。" },
+            { text:"「……じゃあ、ちょっと歩く？」", speaker:"h" },
+            { text:"特に目的もなく、二人は静かな夜道をゆっくり歩いた。", end:true }
+          ]
+        ],
+        repeat: [
+          [
+            { text:"駄菓子屋で、環は迷わず同じラムネ菓子を手に取った。" },
+            { text:"「これ、意外と気に入った」", speaker:"h" },
+            { text:"気取らない言い方が、彼女には珍しかった。", end:true }
+          ],
+          [
+            { text:"店主のおばちゃんと、環はいつの間にか軽く言葉を交わすようになっていた。" },
+            { text:"「……ここ、また来ると思う」", speaker:"h" },
+            { text:"圏外の町に、彼女の居場所が少しずつ増えていくようだった。", end:true }
+          ],
+          [
+            { text:"何も言わずとも、環は迷わずラムネ菓子の棚に向かっていた。" },
+            { text:"「ここ、よく来るよね、私たち」", speaker:"h" },
+            { text:"店主のおばちゃんも、もう二人分のおまけを用意してくれていた。", end:true }
+          ],
+          [
+            { text:"店先の棚を眺めながら、環は珍しく長考していた。" },
+            { text:"「……今日は、いつもと違うやつにしてみる」", speaker:"h" },
+            { text:"「冒険するじゃん」", speaker:"player" },
+            { text:"「大げさ。ただの駄菓子でしょ」", speaker:"h" },
+            { text:"そう言うわりに、選んだ後の顔は結構真剣だった。", end:true }
+          ]
+        ]
+      }
+    },
+    obaachan: {
+      tamaki: {
+        slots: [
+          [
+            { text:"おばあちゃんに勧められるまま、環はお茶を口にした。" },
+            { text:"「……美味しい。こんなの、コンビニじゃ買えない」", speaker:"h" },
+            { text:"素直な感想だった。彼女にしては珍しく。", end:true }
+          ],
+          [
+            { text:"この時間のお邪魔で、環はもう遠慮なくお茶を口にした。" },
+            { text:"「ここのお茶、好きかも」", speaker:"h" },
+            { text:"おばあちゃんが嬉しそうに、もう一杯注いでくれた。", end:true }
+          ],
+          [
+            { text:"夜のおばあちゃん家で、環は勝手に台所に立ち、涼しい麦茶をグラスに注いでいた。" },
+            { text:"「……勝手に、なんか申し訳ないんだけど」", speaker:"h" },
+            { text:"「気にしなくていいって、いつも言われてるし」", speaker:"player" },
+            { text:"「そう言われても、こういうの、慣れてないと落ち着かない」", speaker:"h" },
+            { text:"おばあちゃんが縁側に呼ぶ声に、環は思いのほか自然に返事をした。" },
+            { text:"軒先の風鈴が、思い出したようにちりんと鳴った。虫の声が響く縁側で、グラスを二つ並べて座る。" },
+            { text:"外を歩いてきたばかりの体には、この涼しさがやけに染みた。" },
+            { text:"環はふと手を止めて呟いた。" },
+            { text:"「……誰かの家に、こんなに自然に上がり込んでる自分が意外」", speaker:"h", spriteOverride:"tamakiCasualDHappy", end:true }
+          ]
+        ],
+        repeat: [
+          [
+            { text:"縁側に座るなり、おばあちゃんが冷えたスイカを大きく切って持ってきた。" },
+            { text:"「……大きすぎない、これ」", speaker:"h" },
+            { text:"「残しても怒られないから安心して」", speaker:"player" },
+            { text:"「そういう問題じゃないんだけど」", speaker:"h" },
+            { text:"そう言いながらも、環は種を器用に避けながら、あっという間に半分を食べ切っていた。" },
+            { text:"「塩、かける派？」", speaker:"player" },
+            { text:"「……かけない派。甘さがぼやける」", speaker:"h" },
+            { text:"縁側の外に向かって、環が種をぷっと飛ばした。狙いは思ったより正確だった。" },
+            { text:"「……ずっとここにいたい気分」", speaker:"h" },
+            { text:"いつもの気だるげな声が、今日は少しだけ穏やかだった。", end:true }
+          ],
+          [
+            { text:"今日のおやつは、まだ湯気の立つお饅頭だった。" },
+            { text:"「……この暑いのに、あったかいの出すんだ」", speaker:"h" },
+            { text:"「隣に冷たい麦茶があれば帳消しでしょ」", speaker:"player" },
+            { text:"「屁理屈」", speaker:"h" },
+            { text:"そう言いつつ、環は一口かじって、目を少し見開いた。" },
+            { text:"「……甘い。想像より、あんこぎっしり」", speaker:"h" },
+            { text:"意外にも、甘いものへの反応を隠しきれていなかった。" },
+            { text:"「縁側に座るのも、すっかり日課になってるよね」", speaker:"h" },
+            { text:"おばあちゃんが、当然のように三人分のお茶を用意していた。", end:true }
+          ],
+          [
+            { text:"お茶を注いでもらうタイミングまで、もう息が合うようになっていた。" },
+            { text:"風鈴の音に紛れて、遠くから花火大会の練習らしい、ぽん、という音が一つだけ響いた。" },
+            { text:"「……今の、花火？」", speaker:"h" },
+            { text:"「多分、練習じゃない？　本番、もうすぐだし」", speaker:"player" },
+            { text:"「ふうん」", speaker:"h" },
+            { text:"興味なさそうな相槌のわりに、環はしばらく音のした方角を見ていた。" },
+            { text:"「ここ、よく来るよね……まあ、拠点だししょうがないか」", speaker:"h" },
+            { text:"「まあ」で片付けたその一言に、彼女の変化が滲んでいた。", end:true }
+          ],
+          [
+            { text:"縁側に吊るされた風鈴が、風もないのにふと小さく鳴った。" },
+            { text:"「……今の、なんで鳴ったんだろう」", speaker:"h" },
+            { text:"「気まぐれなんじゃない、風鈴も」", speaker:"player" },
+            { text:"「適当だなあ」", speaker:"h" },
+            { text:"適当な返しに呆れながらも、環は特に気にした様子もなく麦茶を飲み続けた。", end:true }
+          ]
+        ]
+      }
+    },
+    keiryu: {
+      tamaki: {
+        slots: [
+          [
+            { text:"吊り橋の入り口に立った瞬間、環の足がぴたりと止まった。" },
+            { text:"橋板の隙間から、下を流れる渓流が見えている。" },
+            { text:"「……これ、渡る前提だよね」", speaker:"h" },
+            { text:"「見晴らしいいらしいよ、渡った先」", speaker:"player" },
+            { text:"「質問の答えになってない」", speaker:"h" },
+            { text:"強がった声のわりに、手すりを掴む手には、しっかり力が入っていた。" },
+            { text:"一歩、また一歩と、橋が軋むたびに小さく肩が跳ねる。" },
+            { text:"「……揺れすぎ、これ」", speaker:"h" },
+            { text:"「歩いてるの環だけだよ、揺らしてるの」", speaker:"player" },
+            { text:"「うるさい。……黙って、隣にいて」", speaker:"h" },
+            { text:"いつもの突き放すような口調とは違う、ただの本音がこぼれた。" },
+            { text:"橋の真ん中で、環はぴたりと足を止めた。" },
+            { text:"「……高いところ、そんなに得意じゃないかも」", speaker:"h" },
+            { text:"いつもの余裕そうな表情が、少しだけ崩れていた。", end:true }
+          ],
+          [
+            { text:"渓流のほとりで弁当を広げたのは、二人とも「そろそろお腹すいたね」と、どちらからともなく言い出したからだった。" },
+            { text:"おばあちゃんが持たせてくれた弁当箱を開けると、環が横からひょいと覗き込んできた。" },
+            { text:"肩が触れそうな距離まで身を乗り出してきて、環の匂いがふわりと鼻をかすめた。心臓に、地味に悪い。" },
+            { text:"クラスの誰もが遠巻きに眺めるだけの相手と、こんな無防備な距離で弁当をつつく日が来るとは思わなかった。" },
+            { text:"「……卵焼き、甘い派？　しょっぱい派？」", speaker:"h" },
+            { text:"「甘い派」", speaker:"player" },
+            { text:"「よかった。うちのおばあちゃんの卵焼き、絶対甘い派だと思ってた」", speaker:"h" },
+            { text:"環の弁当にも、同じような甘い卵焼きが入っていた。" },
+            { text:"「環んちも、甘い派？」", speaker:"player" },
+            { text:"「うち、って言っても……これ、コンビニの」", speaker:"h" },
+            { text:"少し気まずそうに、環は目を逸らした。" },
+            { text:"「全然いいじゃん。うまそうだし」", speaker:"player" },
+            { text:"「……そう？」", speaker:"h" },
+            { text:"意外そうな声だった。誰かに褒められる想定をしていなかったのかもしれない。" },
+            { text:"川のせせらぎだけが響く中、しばらく二人とも黙々と箸を動かした。" },
+            { text:"「はい、これも食べてみて」", speaker:"h" },
+            { text:"環は自分のおかずを一つ、こちらの弁当箱にひょいと乗せてきた。" },
+            { text:"「……お返し、いる？」", speaker:"player" },
+            { text:"「別にいらないけど。……くれるなら、もらう」", speaker:"h" },
+            { text:"結局、二人の弁当は半分近く混ざり合っていた。" },
+            { text:"「……こういうの、悪くないね。ただ、ご飯食べるだけなのに」", speaker:"h" },
+            { text:"何でもない時間のはずなのに、妙に満たされた気持ちだった。", end:true }
+          ],
+          [
+            { text:"夜の吊り橋には「通行止め」の立て札が出ていた。" },
+            { text:"「……渡れないの、これ」", speaker:"h" },
+            { text:"「暗いと危ないからじゃない、さすがに」", speaker:"player" },
+            { text:"仕方なく、二人は河原に腰を下ろした。水辺に近づくだけで、空気がひとつ涼しくなった気がした。" },
+            { text:"「……昼間あんなに暑かったのに、ここだけ別世界」", speaker:"h" },
+            { text:"「川のそばだけ涼しいのって、なんか不思議だよね」", speaker:"player" },
+            { text:"「不思議っていうか……得した気分」", speaker:"h" },
+            { text:"対岸の藪が、がさりと揺れた。" },
+            { text:"「……なに、今の音」", speaker:"h" },
+            { text:"目を凝らすと、小さな影が水際にそっと降りてきていた。シカだった。" },
+            { text:"警戒するように何度も顔を上げながら、水面に鼻先を近づけている。" },
+            { text:"「……見て、あそこ」", speaker:"h" },
+            { text:"環は声を落として、こちらの肩をそっと引いた。驚かせないように、二人とも息を潜める。" },
+            { text:"しばらく水を飲んでいたシカは、やがて何事もなかったように、また藪の奥へ消えていった。" },
+            { text:"「今の、夢じゃないよね？」", speaker:"h" },
+            { text:"「夢じゃないよ。普通に、水飲みに来ただけっぽい」", speaker:"player" },
+            { text:"「普通にって……こっちは初めて見たんだけど」", speaker:"h" },
+            { text:"興奮を隠しきれない声だった。さっきまでの残念そうな空気は、もうどこにもなかった。" },
+            { text:"「川の中も、なんか見えるかも」", speaker:"player" },
+            { text:"手元のライトをそっと水面に向けると、岩の隙間で細長い魚がじっと動かずに佇んでいた。" },
+            { text:"「……魚、逃げないんだ」", speaker:"h" },
+            { text:"「夜は警戒緩むんだって。あとカニとかエビもいるらしい」", speaker:"player" },
+            { text:"「カニ？　どこ」", speaker:"h" },
+            { text:"環は身を乗り出して、石の隙間を覗き込んだ。肩がぴたりと触れる距離だった。" },
+            { text:"川底を、小さなカニが横歩きで通り過ぎていく。それを黙って見つめる時間が、しばらく続いた。" },
+            { text:"「橋、渡れなくてよかったかも」", speaker:"h" },
+            { text:"「あれだけ嫌がってたのに？」", speaker:"player" },
+            { text:"「……こっちの方が、面白いものいっぱいあったから」", speaker:"h" },
+            { text:"水音と虫の声だけが、二人の間を静かに満たしていた。" },
+            { text:"「……こういう夜、あと何回あるんだろ」", speaker:"h", spriteOverride:"tamakiCasualDHappy", end:true }
+          ]
+        ],
+        repeat: [
+          [
+            { text:"吊り橋は、前より少しだけ足取りが軽かった。" },
+            { text:"「今日は、そこまで怖くないかも」", speaker:"h" },
+            { text:"手すりを握る手に、力はあまり入っていなかった。", end:true }
+          ],
+          [
+            { text:"環は橋の真ん中で立ち止まり、川面を見下ろした。" },
+            { text:"「……高さより、隣にいる方が気になる」", speaker:"h" },
+            { text:"独り言のような声だった。聞こえていないと思っていたのかもしれない。", end:true }
+          ],
+          [
+            { text:"渓流に着く頃には、吊り橋を渡ることにもすっかり慣れていた。" },
+            { text:"「ここ、もう何回目だろ。……馴染みの場所になってきたかも」", speaker:"h" },
+            { text:"静かな水音が、いつの間にか居心地の良いBGMになっていた。", end:true }
+          ],
+          [
+            { text:"吊り橋を渡りながら、環はふと下を覗き込んだ。" },
+            { text:"「……あの石、なんかハートの形に見えない？」", speaker:"h" },
+            { text:"「言われてみれば、ちょっとだけ」", speaker:"player" },
+            { text:"「ちょっとだけって何。もっと素直に驚きなよ」", speaker:"h" },
+            { text:"無茶な要求をしながらも、環は満足げだった。", end:true }
+          ]
+        ]
+      }
+    },
+    eki: {
+      tamaki: {
+        slots: [
+          [
+            { text:"駅のベンチに座ると、環は無意識のようにスマホを取り出した。" },
+            { text:"画面には、相変わらず「圏外」の文字。" },
+            { text:"「……相変わらず、圏外」", speaker:"h" },
+            { text:"「もう見慣れたでしょ、その表示」", speaker:"player" },
+            { text:"「見慣れたのと、納得したのは別」", speaker:"h" },
+            { text:"そう言いながらも、口調に以前ほどの苛立ちはなかった。" },
+            { text:"ホームの端で、蝉の声が一段と大きくなる。" },
+            { text:"「東京の駅、こんなに静かじゃないんだけどな」", speaker:"h" },
+            { text:"「静かすぎて落ち着かない？」", speaker:"player" },
+            { text:"「……逆。落ち着きすぎて、変な感じ」", speaker:"h" },
+            { text:"スマホをしまい、環はベンチの背もたれに体を預けた。" },
+            { text:"「まあ……ここでなら、無理に既読つけなくていいだけマシかも」", speaker:"h" },
+            { text:"強がりのような言い方の中に、小さな安堵が滲んでいた。", end:true }
+          ],
+          [
+            { text:"昼下がりの駅は、けだるい空気に包まれていた。" },
+            { text:"「電波、まだ戻らない。……別に、いいけど」", speaker:"h" },
+            { text:"諦めではなく、受け入れに近い声色だった。", end:true }
+          ],
+          [
+            { text:"夜の駅に着いた途端、空が急に暗くなり、大粒の雨が降り出した。" },
+            { text:"慌てて駅舎の軒下に駆け込むと、環も少し遅れて飛び込んできた。" },
+            { text:"「……びしょ濡れになるとこだった」", speaker:"h" },
+            { text:"「傘、持ってきてないの？」", speaker:"player" },
+            { text:"「天気予報、晴れって言ってたじゃん」", speaker:"h" },
+            { text:"髪先から水を滴らせながら、環は不満げにスマホの画面を睨んでいた。" },
+            { text:"雨脚は強く、しばらく止みそうになかった。" },
+            { text:"「……これ、いつまで待てばいいんだろう」", speaker:"h" },
+            { text:"「気長に待つしかないよ、こういうのは」", speaker:"player" },
+            { text:"屋根を打つ雨音だけが、二人の間を埋めていた。" },
+            { text:"「……こういう時間、意外と嫌いじゃないかも」", speaker:"h" },
+            { text:"「濡れて機嫌悪そうだったのに？」", speaker:"player" },
+            { text:"「それとこれとは別。……雨の匂いとか、悪くないなって」", speaker:"h" },
+            { text:"遠くの空が、白く光った。少し遅れて、低い雷鳴が響く。" },
+            { text:"「……びっくりした」", speaker:"h" },
+            { text:"とっさに一歩、こちらに身を寄せていた。本人は気づいていないようだった。" },
+            { text:"雨に濡れた髪から、いつもと違う匂いがした。近さに、思わず息を止める。" },
+            { text:"「学校一の美少女」が、無防備な顔で隣に寄り添っている。こんな時間が自分にだけ許されていることに、まだ実感が追いついていなかった。" },
+            { text:"「……雨、あと少しで止みそう」", speaker:"h" },
+            { text:"そう言う声は、さっきまでの不満げな調子から、少しだけ柔らかくなっていた。", end:true }
+          ]
+        ],
+        repeat: [
+          [
+            { text:"環はベンチに座って、電車の来ないホームをぼんやり眺めていた。" },
+            { text:"「……9月になったら、ここも普通の駅に戻るんだよね」", speaker:"h" },
+            { text:"少し寂しそうな声だった。", end:true }
+          ],
+          [
+            { text:"駅のベンチも、もう指定席のようになっていた。" },
+            { text:"「……ここも、馴染みの場所になってきたね」", speaker:"h" },
+            { text:"座る位置まで、いつの間にか決まっていた。", end:true }
+          ],
+          [
+            { text:"電車の来ないホームで待つことにも、すっかり慣れてしまった。" },
+            { text:"「ここ、よく来るよね、私たち」", speaker:"h" },
+            { text:"「圏外の入り口」だったはずの場所が、いつしかただの日常になっていた。", end:true }
+          ],
+          [
+            { text:"ホームの向こうを、貨物列車が長い車両を連ねてゆっくり通り過ぎていった。" },
+            { text:"「……長い。何両あるんだろう、あれ」", speaker:"h" },
+            { text:"「数えてみる？」", speaker:"player" },
+            { text:"「本気にしないでよ」", speaker:"h" },
+            { text:"そう言いつつ、環の目は最後尾が見えなくなるまで、しっかり列車を追いかけていた。", end:true }
+          ]
+        ]
+      }
+    },
+    jinja: {
+      tamaki: {
+        slots: [
+          [
+            { text:"石段を上りきると、境内には蝉の声だけが響いていた。" },
+            { text:"環はしばらく、鳥居を見上げたまま動かなかった。" },
+            { text:"「……こういうところ、来ないタイプだったんだけどな」", speaker:"h" },
+            { text:"「初詣とかも？」", speaker:"player" },
+            { text:"「家族で行事系、あんまりやらない家だったから」", speaker:"h" },
+            { text:"さらりと言った一言に、少しだけ核心めいたものが混じっていた気がした。" },
+            { text:"賽銭箱の前まで来ると、環は財布から小銭を探し始めた。" },
+            { text:"「……お願い事とか、久しぶりにする」", speaker:"h" },
+            { text:"「何お願いするの？」", speaker:"player" },
+            { text:"「言うわけないでしょ」", speaker:"h" },
+            { text:"そう言って、環は両手を合わせ、目を閉じた。" },
+            { text:"静かな時間が、思ったより長く続いた。" },
+            { text:"「……よし」", speaker:"h" },
+            { text:"満足そうな横顔から、何を願ったのかは、結局わからなかった。", end:true }
+          ],
+          [
+            { text:"石段を上りきるまでの日差しは、うんざりするほど強かった。" },
+            { text:"けれど鳥居をくぐった瞬間、頭上の枝葉が光を遮り、空気がすっと冷たくなった。" },
+            { text:"「……なにこれ、涼しい」", speaker:"h" },
+            { text:"「木が多いと、それだけで全然違うんだって」", speaker:"player" },
+            { text:"「理科の授業で聞いたことある気がするけど、実感したのは初めて」", speaker:"h" },
+            { text:"参道を歩くと、風が吹くたびに木漏れ日が地面の上でちらちらと揺れた。" },
+            { text:"環はしばらく、その光の模様を目で追いながら歩いていた。" },
+            { text:"「日陰なだけで、こんなに違うんだ」", speaker:"h" },
+            { text:"石灯籠の脇に、蝉の抜け殻がひとつ、しがみついたままになっていた。" },
+            { text:"「……うわ、リアル」", speaker:"h" },
+            { text:"少し身を引きながらも、環はまじまじとそれを覗き込んでいた。" },
+            { text:"参道を一往復するだけで、さっきまでの暑さをほとんど忘れていた。" },
+            { text:"賽銭箱の前で、環は迷わず手を合わせた。" },
+            { text:"「……何お願いしたかは、秘密」", speaker:"h" },
+            { text:"珍しく茶目っ気のある言い方だった。", end:true }
+          ],
+          [
+            { text:"夜の境内で、環は賽銭箱の前に立たず、石段に腰を下ろした。" },
+            { text:"「今までの夏って、大体こんな感じだった？」", speaker:"player" },
+            { text:"「予定埋めて、写真撮って、それっぽく過ごして終わり、かな」", speaker:"h" },
+            { text:"言いながら、環は虫の声に耳を澄ませるように目を閉じた。" },
+            { text:"「今年は、なんか……違う気がする」", speaker:"h" },
+            { text:"それ以上は続けず、環は何でもないことのように立ち上がった。", end:true }
+          ]
+        ],
+        repeat: [
+          [
+            { text:"石段の途中で、環はふと足を止めて振り返った。" },
+            { text:"「祭りとか、柄じゃないって言ったけど……ちょっとだけ、楽しみかも」", speaker:"h" },
+            { text:"小さな声だったが、確かにそう言った。", end:true }
+          ],
+          [
+            { text:"石段を上る足取りも、すっかり軽やかだった。" },
+            { text:"「……ここも、馴染みの場所になってきたかも」", speaker:"h" },
+            { text:"賽銭箱の前に立つ動作も、すっかり手慣れたものになっていた。", end:true }
+          ],
+          [
+            { text:"境内の空気を吸うだけで、少し落ち着くようになっていた。" },
+            { text:"「ここ、よく来るよね」", speaker:"h" },
+            { text:"夏祭りの提灯の準備が、少しずつ進んでいるのが見えた。", end:true }
+          ],
+          [
+            { text:"境内の掲示板に、色褪せた去年の夏祭りのポスターが貼られたままになっていた。" },
+            { text:"「……去年のやつ、まだ貼りっぱなしなんだ」", speaker:"h" },
+            { text:"「田舎あるあるかもね」", speaker:"player" },
+            { text:"「東京だと、すぐ剥がされそうだけど」", speaker:"h" },
+            { text:"のんびりした掲示物一つにも、彼女は新鮮さを感じているようだった。", end:true }
+          ]
+        ]
+      }
+    }
+  };
+
+  function buildLocationEventBeats(loc, slot, firstForSlot, visitIndex, repeatIndex){
+    const table = LOCATION_EVENTS[loc.id];
+    if (!table) return null;
+    const data = table[selectedHeroineId];
+    if (!data) return null;
+    const heroine = HEROINES.find(hh => hh.id === selectedHeroineId);
+    const h = heroine ? heroine.name : "";
+    const mapLines = lines => lines.map(entry => {
+      const beat = { bg: entry.bg || loc.id, sprite: true, text: entry.text };
+      if (entry.speaker === "h") beat.speaker = h;
+      if (entry.speaker === "player"){ beat.speaker = playerName; beat.player = true; }
+      if (entry.dusk) beat.dusk = true;
+      if (entry.spriteOverride) beat.spriteOverride = entry.spriteOverride;
+      if (entry.end){ beat.end = true; beat.ctaLabel = "地図へ戻る"; }
+      return beat;
+    });
+    // 凛など、行動枠を使わない旧式（訪問回数で段階を進める配列形式）は、これまで通り扱う。
+    if (Array.isArray(data)){
+      const stageIdx = (visitIndex || 1) - 1;
+      if (stageIdx < 0) return null;
+      if (stageIdx >= data.length && data.length <= 1) return null;
+      return mapLines(data[Math.min(stageIdx, data.length - 1)]);
+    }
+    // 環など、1日3枠(1枠目/2枠目/夜枠)ごとにシーンを持つ新形式。
+    if (firstForSlot){
+      const lines = (data.slots || [])[slot];
+      return lines ? mapLines(lines) : null;
+    }
+    if (data.repeat && data.repeat.length){
+      const idx = Math.min((repeatIndex || 1) - 1, data.repeat.length - 1);
+      return mapLines(data.repeat[idx]);
+    }
+    return null;
+  }
+
+  function buildHotspots(){
+    LOCATIONS.forEach(loc => {
+      const el = document.createElement("div");
+      el.className = "hotspot";
+      el.style.top = loc.top;
+      el.style.left = loc.left;
+      el.dataset.id = loc.id;
+      el.innerHTML = `
+        <div class="ring"></div>
+        <div class="dot"></div>
+        <div class="label">${({tenbo:"展望台",chikurin:"竹林",dagashi:"駄菓子屋",obaachan:"おばあちゃん家",jinja:"神社",eki:"駅",keiryu:"渓流",hotaru:"小川"})[loc.id]||loc.name}</div>
+      `;
+      el.addEventListener("click", () => showLocReact(loc, el));
+      hotspotLayer.appendChild(el);
+    });
+  }
+
+  // 10日目以降の一言に添える、環の小さな仕草。汎用の一言と組み合わせることで、
+  // 同じ場所・同じセリフでも、毎回少しだけ違う空気になるようにする。
+  const TAMAKI_REACT_GESTURES = [
+    "少し照れたように目を逸らしながら、",
+    "髪を耳にかけながら、",
+    "じっとこちらを見つめて、",
+    "隠しきれない笑みを浮かべながら、",
+    "小さく頬を緩めて、"
+  ];
+
+  // ロケーション固有の感想とは別に、たまに差し込む「二人の関係そのもの」への呟き。
+  // 場所を問わず出せる汎用プールなので、低確率の抽選で通常のreact/reactRepeat/reactLateの代わりに使う。
+  const TAMAKI_MUSING_LINES = [
+    "……あなたとこうして過ごしてるの、今でもちょっと不思議な感じがする",
+    "……知ってる人が見たら、私たちのこと何て言うんだろうね"
+  ];
+  const TAMAKI_MUSING_CHANCE = 0.12; // 体感、8回に1回くらい
+
+  function showLocReact(loc, el){
+    // バーベキュー・夏祭りは、どちらも「決まった日」に強制発生。該当日を過ぎたら、どこをタップしても合流する。
+    if (selectedHeroineId === "tamaki" && !tamakiMatsuriDone && dayCount >= TAMAKI_MATSURI_FORCE_DAY){
+      openScene(loc, el);
+      return;
+    }
+    if (selectedHeroineId === "tamaki" && !tamakiBbqDone && dayCount >= TAMAKI_BBQ_FORCE_DAY && currentTimeSlot() === 2){
+      openScene(loc, el);
+      return;
+    }
+    const heroine = HEROINES.find(h => h.id === selectedHeroineId);
+    // 10日目以降は、距離感が縮まったことを示す専用の一言に差し替える（環のみ）。
+    let line;
+    if (selectedHeroineId === "tamaki" && dayCount >= 2 && visited.size >= 1 && Math.random() < TAMAKI_MUSING_CHANCE){
+      // ロケーションを問わない、二人の関係そのものへの呟き。低確率でここに割り込む。
+      line = TAMAKI_MUSING_LINES[Math.floor(Math.random() * TAMAKI_MUSING_LINES.length)];
+    } else if (selectedHeroineId === "tamaki" && dayCount >= 10 && visited.has(loc.id) && loc.reactLate && loc.reactLate.tamaki){
+      // このロケーションに一度も来ていない状態(=一度も見に来た事実がない状態)では、
+      // 「また○○？」のような、来訪前提のセリフはそもそも出さない(visited.has(loc.id)で保証)。
+      // さらに、特定の過去イベント(神社の約束/半分の願い事、蛍を実際に見た記憶)を前提にした
+      // セリフは、{text, requires}の形で個別に条件を持たせ、満たさない時は候補から外す。
+      const lateRaw = loc.reactLate.tamaki;
+      const isConditional = entry => entry && typeof entry === "object";
+      const eligible = lateRaw.filter(entry => !isConditional(entry) || !entry.requires || entry.requires());
+      const pool = eligible.length ? eligible : lateRaw.filter(entry => !isConditional(entry));
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      const rawText = isConditional(pick) ? pick.text : pick;
+      const baseLine = typeof rawText === "function" ? rawText() : rawText;
+      const gesture = TAMAKI_REACT_GESTURES[Math.floor(Math.random() * TAMAKI_REACT_GESTURES.length)];
+      line = gesture + baseLine;
+    } else if (selectedHeroineId === "tamaki" && visited.has(loc.id) && loc.reactRepeat && loc.reactRepeat.tamaki){
+      // 「来たことないかも」のような初回限定の台詞が、通い慣れた後も同じ文言のまま
+      // 繰り返されるのを防ぐため、2回目以降（10日目未満）はこちらに差し替える。
+      // reactRepeatは配列（複数バリエーション）と単一の値（文字列/関数）の両方を許容する。
+      // 毎回ランダムに選ぶことで、日数10未満の間の「毎回同じ一言」を避ける。
+      const rep = loc.reactRepeat.tamaki;
+      const repPick = Array.isArray(rep) ? rep[Math.floor(Math.random() * rep.length)] : rep;
+      line = typeof repPick === "function" ? repPick() : repPick;
+    } else {
+      line = (loc.react && (loc.react[selectedHeroineId] || loc.react.default)) || "……";
+    }
+    locReactIcon.src = (heroine && (heroine.face || heroine.thumb)) || IMG.tamakiFaceSmile;
+    locReactText.textContent = line;
+    pendingLoc = loc;
+    pendingEl = el;
+    locReact.classList.add("active");
+  }
+
+  function confirmLocReact(){
+    if (!locReact.classList.contains("active")) return;
+    locReact.classList.remove("active");
+    const loc = pendingLoc, el = pendingEl;
+    pendingLoc = null;
+    pendingEl = null;
+    if (loc) openScene(loc, el);
+  }
+
+  locReact.addEventListener("click", confirmLocReact);
+
+  function openScene(loc, el){
+    // 素早い連打（ダブルタップ）で、1回のタップのつもりが2回分処理されてしまうのを防ぐ。
+    // シーンに入っている間（マップに戻るまで）は、追加のopenScene()呼び出しを無視する。
+    if (sceneBusy) return;
+    sceneBusy = true;
+    // 夏祭りは「決まった日」に強制発生。どこをタップしていたとしても、境内での祭りイベントへ合流させる。
+    if (selectedHeroineId === "tamaki" && !tamakiMatsuriDone && dayCount >= TAMAKI_MATSURI_FORCE_DAY){
+      tamakiMatsuriDone = true;
+      dayCount = TAMAKI_MATSURI_DAY;
+      visitCounts.jinja = 99;
+      if (!visited.has("jinja")){
+        visited.add("jinja");
+        const jinjaEl = hotspotLayer.querySelector('[data-id="jinja"]');
+        if (jinjaEl) jinjaEl.classList.add("visited");
+      }
+      if (!visited.has(loc.id)){
+        visited.add(loc.id);
+        el.classList.add("visited");
+      }
+      playSequence(buildTamakiMatsuriBeats(), finishTamakiRoute);
+      return;
+    }
+    // 庭バーベキュー＋線香花火も、同様に「決まった日」の強制イベント。おばあちゃん家の庭が舞台。
+    // バーベキューから線香花火（夕暮れ〜夜）まで一続きで進む内容なので、夜枠(3枠目)限定にして
+    // 昼枠からいきなり夜まで話を飛ばす必要が無いようにする。
+    if (selectedHeroineId === "tamaki" && !tamakiBbqDone && dayCount >= TAMAKI_BBQ_FORCE_DAY && currentTimeSlot() === 2){
+      tamakiBbqDone = true;
+      if (!visited.has("obaachan")){
+        visited.add("obaachan");
+        const obaachanEl = hotspotLayer.querySelector('[data-id="obaachan"]');
+        if (obaachanEl) obaachanEl.classList.add("visited");
+      }
+      if (!visited.has(loc.id)){
+        visited.add(loc.id);
+        el.classList.add("visited");
+      }
+      advanceTime();
+      playSequence(buildTamakiBbqBeats(), () => enterMap());
+      return;
+    }
+    // 20日目以降、小川・用水路でも他の場所と同じく「夏を振り返る」イベントを一度だけ挟む。
+    // 蛍を初めて見た夜（buildTamakiHotaruBeats）を実際に経験済みの場合だけ発生させる。
+    if (loc.id === "hotaru" && selectedHeroineId === "tamaki" && tamakiHotaruEpisodeShown &&
+        dayCount >= TAMAKI_REFLECTION_DAY && !tamakiReflectionShown.hotaru){
+      tamakiReflectionShown.hotaru = true;
+      advanceTime();
+      playSequence(buildTamakiHotaruReflectionBeats(), () => enterMap());
+      return;
+    }
+    // 環の蛍は、他の場所と同じく「タップ→そのまま会話」に統一。静止画のポストカード画面を経由させない。
+    // 二度目以降は、田んぼ・川・用水路そのものに目を向けた反復ステージ（蛍のシーズンが明けたらその切り替わりも1回挟む）。
+    if (loc.id === "hotaru" && selectedHeroineId === "tamaki"){
+      if (!visited.has("hotaru")){
+        visited.add("hotaru");
+        el.classList.add("visited");
+      }
+      const hotaruSlot = currentTimeSlot();
+      advanceTime();
+      if (!tamakiHotaruEpisodeShown){
+        if (hotaruSlot !== 2){
+          // 蛍は夜限定。明るい枠に来た場合は、初回本編を消費せずに昼の空振りシーンだけ見せる。
+          playSequence(buildTamakiHotaruDaytimeTeaseBeats(), () => enterMap());
+        } else {
+          tamakiHotaruEpisodeShown = true;
+          playSequence(buildTamakiHotaruBeats(), () => enterMap());
+        }
+      } else {
+        // カエルの合唱は夜限定（=夜スロットに当たる確率が約1/3）なので、他の生き物イベントと
+        // 体感頻度を揃えるために抽選の当たり確率を約3倍（0.3→0.85）に補正する。
+        const hotaruBeats = maybeAppendCreatureEncounter(loc, buildTamakiHotaruRepeatBeats(hotaruSlot), 0.85);
+        playSequence(hotaruBeats, () => enterMap());
+      }
+      return;
+    }
+    // 好感度が上がった(10日目以降)ことを示す、日数ゲート式のボーナスイベント。
+    // 訪問回数(段階)には触れず、初訪問を終えた場所への"割り込み"として一度だけ再生する。
+    // 特別イベントの最後に、おばあちゃんの家での「節目」の振り返りを継ぎ足す。
+    // 用意が無い場所ではbuildRecapBeatsがnullを返すので、その場合は何も足さない。
+    function appendMilestoneRecap(beats, locId, isNight){
+      const recapBeats = buildRecapBeats(locId, isNight, { milestone: true });
+      if (!recapBeats) return beats;
+      const lastBeat = beats[beats.length - 1];
+      delete lastBeat.end; delete lastBeat.ctaLabel;
+      return beats.concat(recapBeats);
+    }
+    if (loc.id === "tenbo" && selectedHeroineId === "tamaki" && visited.has("tenbo") && dayCount >= 10 && currentTimeSlot() === 2 && !tamakiTenboSpecialShown){
+      tamakiTenboSpecialShown = true;
+      advanceTime();
+      const beats = appendMilestoneRecap(buildTamakiTenboSpecialBeats(), "tenbo", true);
+      playSequence(beats, () => enterMap());
+      return;
+    }
+    if (loc.id === "chikurin" && selectedHeroineId === "tamaki" && visited.has("chikurin") && dayCount >= 10 && !tamakiChikurinSpecialShown){
+      tamakiChikurinSpecialShown = true;
+      advanceTime();
+      const beats = appendMilestoneRecap(buildTamakiChikurinSpecialBeats(), "chikurin", false);
+      playSequence(beats, () => enterMap());
+      return;
+    }
+    if (loc.id === "obaachan" && selectedHeroineId === "tamaki" && visited.has("obaachan") && dayCount >= 10 && !tamakiObaachanSpecialShown){
+      tamakiObaachanSpecialShown = true;
+      advanceTime();
+      playSequence(buildTamakiObaachanSpecialBeats(), () => enterMap());
+      return;
+    }
+    if (loc.id === "obaachan" && selectedHeroineId === "tamaki" && tamakiObaachanSpecialShown && dayCount >= 10 && !tamakiObaachanFollowupShown){
+      tamakiObaachanFollowupShown = true;
+      advanceTime();
+      playSequence(buildTamakiObaachanFollowupBeats(), () => enterMap());
+      return;
+    }
+    if (loc.id === "keiryu" && selectedHeroineId === "tamaki" && visited.has("keiryu") && dayCount >= 10 && !tamakiKeiryuSpecialShown){
+      tamakiKeiryuSpecialShown = true;
+      advanceTime();
+      // slots[0](吊り橋を怖がる初回)を未経験なら、成長物語の前提が崩れるので初渡り版を使う。
+      const keiryuFirstCrossingDone = !!(slotSeen.keiryu && slotSeen.keiryu[0]);
+      const keiryuSpecialBeats = keiryuFirstCrossingDone
+        ? buildTamakiKeiryuSpecialBeats()
+        : buildTamakiKeiryuSpecialBeatsAlt();
+      if (!keiryuFirstCrossingDone){
+        // 初渡り版そのものが「初めて橋を渡る」内容を兼ねるので、後から本来のslots[0]が
+        // 重複して出てこないよう、経験済み扱いにしておく。
+        if (!slotSeen.keiryu) slotSeen.keiryu = [false, false, false];
+        slotSeen.keiryu[0] = true;
+      }
+      const beats = appendMilestoneRecap(keiryuSpecialBeats, "keiryu", false);
+      playSequence(beats, () => enterMap());
+      return;
+    }
+    if (loc.id === "dagashi" && selectedHeroineId === "tamaki" && visited.has("dagashi") && dayCount >= 10 && !tamakiDagashiSpecialShown){
+      tamakiDagashiSpecialShown = true;
+      advanceTime();
+      const beats = appendMilestoneRecap(buildTamakiDagashiSpecialBeats(), "dagashi", false);
+      playSequence(beats, () => enterMap());
+      return;
+    }
+    if (loc.id === "eki" && selectedHeroineId === "tamaki" && visited.has("eki") && dayCount >= 10 && !tamakiEkiSpecialShown){
+      tamakiEkiSpecialShown = true;
+      advanceTime();
+      const beats = appendMilestoneRecap(buildTamakiEkiSpecialBeats(), "eki", false);
+      playSequence(beats, () => enterMap());
+      return;
+    }
+    // 願い事の話を持ち出すのはslots[0]/[1]だけ（slots[2]の夜は願い事をしない別の会話）なので、
+    // そのどちらかを経験済みになるまで発生を持ち越す。
+    if (loc.id === "jinja" && selectedHeroineId === "tamaki" && visited.has("jinja") && dayCount >= 10 &&
+        !!(slotSeen.jinja && (slotSeen.jinja[0] || slotSeen.jinja[1])) && !tamakiJinjaSpecialShown){
+      tamakiJinjaSpecialShown = true;
+      advanceTime();
+      const beats = appendMilestoneRecap(buildTamakiJinjaSpecialBeats(), "jinja", false);
+      playSequence(beats, () => enterMap());
+      return;
+    }
+    // 20日目以降、各ロケーションで一度だけ「夏を振り返る」イベント。猶予が短いので、1周では全部は回りきれない。
+    // それぞれ特定の過去イベントを引用するセリフなので、その元イベントを実際に経験済みの場合だけ発生させる。
+    const REFLECTION_BUILDERS = {
+      tenbo: buildTamakiTenboReflectionBeats,
+      chikurin: buildTamakiChikurinReflectionBeats,
+      dagashi: buildTamakiDagashiReflectionBeats,
+      eki: buildTamakiEkiReflectionBeats,
+      keiryu: buildTamakiKeiryuReflectionBeats,
+      obaachan: buildTamakiObaachanReflectionBeats,
+      jinja: buildTamakiJinjaReflectionBeats
+    };
+    const REFLECTION_PREREQS = {
+      tenbo: () => tamakiTenboSpecialShown,          // 星を見上げたベンチの夜を経験済みか
+      chikurin: () => tamakiChikurinSpecialShown,    // 手を掴んだ一幕を経験済みか
+      obaachan: () => tamakiObaachanSpecialShown,    // 「ただいま」の一幕を経験済みか
+      dagashi: () => !!(slotSeen.dagashi && slotSeen.dagashi[1]), // かき氷エピソード（昼枠）を経験済みか
+      eki: () => !!(slotSeen.eki && slotSeen.eki[2]),             // 通り雨エピソード（夜枠）を経験済みか
+      keiryu: () => !!(slotSeen.keiryu && slotSeen.keiryu[1]),    // お弁当エピソード（昼枠）を経験済みか
+      jinja: () => tamakiJinjaSpecialShown            // 願い事の半分を明かした一幕を経験済みか
+    };
+    if (selectedHeroineId === "tamaki" && REFLECTION_BUILDERS[loc.id] && visited.has(loc.id) &&
+        dayCount >= TAMAKI_REFLECTION_DAY && !tamakiReflectionShown[loc.id] &&
+        (!REFLECTION_PREREQS[loc.id] || REFLECTION_PREREQS[loc.id]())){
+      tamakiReflectionShown[loc.id] = true;
+      advanceTime();
+      playSequence(REFLECTION_BUILDERS[loc.id](), () => enterMap());
+      return;
+    }
+    // 展望台の10日目特別イベントを経験済み以降は、決まった段階を繰り返す代わりに、
+    // 夜の星空パターンをランダムに1つ見せる（同じものが連続で出ることもあるが、それも味として許容）。
+    // ただし夜枠（3枠目）に来た場合限定。昼枠に来た場合は下の通常ルート（LOCATION_EVENTSの反復）に流す。
+    if (loc.id === "tenbo" && selectedHeroineId === "tamaki" && tamakiTenboSpecialShown && currentTimeSlot() === 2){
+      visitCounts.tenbo = (visitCounts.tenbo || 0) + 1;
+      if (!visited.has("tenbo")){
+        visited.add("tenbo");
+        el.classList.add("visited");
+      }
+      advanceTime();
+      let starBeats = maybeAppendCreatureEncounter(loc, buildTamakiTenboStarBeats());
+      const starRecapBeats = buildRecapBeats("tenbo", true);
+      if (starRecapBeats){
+        const lastBeat = starBeats[starBeats.length - 1];
+        delete lastBeat.end; delete lastBeat.ctaLabel;
+        starBeats = starBeats.concat(starRecapBeats);
+      }
+      playSequence(starBeats, () => enterMap());
+      return;
+    }
+
+    visitCounts[loc.id] = (visitCounts[loc.id] || 0) + 1;
+    const _slot = currentTimeSlot();
+    if (!slotSeen[loc.id]) slotSeen[loc.id] = [false, false, false];
+    const _firstForSlot = !slotSeen[loc.id][_slot];
+    if (!_firstForSlot) repeatCounts[loc.id] = (repeatCounts[loc.id] || 0) + 1;
+    let eventBeats = buildLocationEventBeats(loc, _slot, _firstForSlot, visitCounts[loc.id], repeatCounts[loc.id]);
+    if (eventBeats) slotSeen[loc.id][_slot] = true;
+    if (eventBeats) eventBeats = applyTimeOfDayBg(eventBeats, loc);
+    if (eventBeats) eventBeats = maybeAppendCreatureEncounter(loc, eventBeats, null, _firstForSlot);
+    const locImage = getLocImage(loc);
+
+    if (!visited.has(loc.id)){
+      visited.add(loc.id);
+      el.classList.add("visited");
+    }
+
+    advanceTime();
+
+    if (eventBeats){
+      if (loc.id !== "obaachan"){
+        const recapBeats = buildRecapBeats(loc.id, _slot === 2, { slot: _slot, firstForSlot: _firstForSlot });
+        if (recapBeats){
+          const lastBeat = eventBeats[eventBeats.length - 1];
+          delete lastBeat.end;
+          delete lastBeat.ctaLabel;
+          eventBeats = eventBeats.concat(recapBeats);
+        }
+      }
+      playSequence(eventBeats, () => enterMap());
+      return;
+    }
+
+    updateDayLabel();
+
+    openLocId = loc.id;
+    sceneTitle.textContent = loc.name;
+    sceneDesc.textContent = loc.desc;
+    sceneTag.textContent = loc.special === "firefly" ? "NIGHT EVENT" : "EVENT SPOT";
+
+    if (loc.special === "firefly"){
+      sceneBg.src = loc.img;
+      sceneBg.style.display = "block";
+      sceneBgBlur.style.display = "none";
+      sceneCardWrap.style.display = "none";
+      if (hotaruGoneShown[selectedHeroineId]){
+        fireflyField.innerHTML = "";
+      } else {
+        spawnFireflies();
+      }
+    } else {
+      sceneBg.style.display = "none";
+      sceneBgBlur.src = locImage;
+      sceneBgBlur.style.display = "block";
+      sceneCard.src = locImage;
+      sceneCardWrap.style.display = "flex";
+      fireflyField.innerHTML = "";
+    }
+
+    sceneScreen.classList.add("active");
+  }
+
+  function closeScene(){
+    sceneBusy = false;
+    sceneScreen.classList.remove("active");
+    openLocId = null;
+  }
+
+  backBtn.addEventListener("click", closeScene);
+
+  buildHotspots();
+  updateContinueUI();
+})();
+</script>
+
+</body>
+</html>
