@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Suno AI ジュークボックス ―絵と一緒に聴く、オリジナル曲のプレイヤー―|はぜるの作品</title>
+<meta name="description" content="Suno AIで作ったオリジナル22曲（27テイク）を、4つのテーマ別に聴けるブラウザのミュージックプレイヤー。絵が奥行きをもって動く「ギャラリー」モード、お気に入り、シャッフル、リピート対応。作業用BGMにも。無料・登録不要。">
+<link rel="canonical" href="https://hazerusenkou.stream/jukebox/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="はぜるの作品">
+<meta property="og:title" content="Suno AI ジュークボックス ―絵と一緒に聴く、オリジナル曲のプレイヤー―">
+<meta property="og:description" content="Suno AIで作ったオリジナル22曲を、テーマ別に聴けるプレイヤー。絵が動くギャラリーモードつき。無料・登録不要。">
+<meta property="og:url" content="https://hazerusenkou.stream/jukebox/">
+<meta property="og:image" content="https://hazerusenkou.stream/jukebox/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-16H70SRKMV"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-16H70SRKMV');
+</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6184646083017768" crossorigin="anonymous"></script>
+<style>
+  :root{ --ink:#e8eef8; --muted:#9db0c8; --line:rgba(160,190,230,.22); --panel:rgba(255,255,255,.05); --sky:#38bdf8; --vio:#a78bfa; --rose:#f43f5e; --amber:#fbbf24; }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{ font-family:'Zen Kaku Gothic New',sans-serif; color:var(--ink); line-height:1.9; font-size:15.5px; min-height:100vh; background:radial-gradient(ellipse at 15% 0%,#1b2f55,transparent 55%),radial-gradient(ellipse at 90% 40%,#2a1d4a,transparent 55%) fixed,#0a1020; }
+  a{color:var(--sky);}
+  .wrap{ max-width:760px; margin:0 auto; padding:20px 20px 70px; }
+  .crumb{ font-size:12.5px; opacity:.85; margin-bottom:16px; }
+  .crumb a{ color:var(--ink); text-decoration:none; border-bottom:1px solid var(--line); }
+  .hero{ position:relative; border-radius:18px; overflow:hidden; border:1px solid var(--line); aspect-ratio:16/10; background:linear-gradient(135deg,#12315a,#3b2a6e 60%,#5a2d63); box-shadow:0 22px 50px -24px rgba(56,189,248,.45); }
+  .hero img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 70%; }
+  .hero::after{ content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(6,10,22,.15),rgba(6,10,22,.82)); }
+  .hero .tx{ position:absolute; left:0; right:0; bottom:0; z-index:2; padding:0 6% 7%; }
+  .eyebrow{ font-size:11px; letter-spacing:.3em; color:var(--sky); margin:0 0 6px; }
+  h1{ font-weight:900; font-size:clamp(25px,7.2vw,42px); line-height:1.3; margin:0 0 6px; letter-spacing:.03em; text-shadow:0 2px 16px rgba(0,0,0,.6); }
+  .hero .sub{ margin:0; font-size:clamp(12px,3.4vw,15px); color:#dbe6f5; letter-spacing:.06em; }
+  .catch{ text-align:center; font-size:17px; font-weight:700; margin:22px 0 0; }
+  .cta{ text-align:center; margin:22px 0 8px; }
+  .btn{ display:inline-block; padding:15px 40px; background:linear-gradient(90deg,var(--sky),var(--vio)); color:#06101c; font-weight:900; font-size:17px; letter-spacing:.12em; text-decoration:none; border-radius:999px; box-shadow:0 8px 24px -8px var(--sky); }
+  .meta{ text-align:center; font-size:12.5px; opacity:.78; margin:10px 0 0; }
+  h2{ font-size:22px; margin:54px 0 14px; padding-left:12px; border-left:4px solid var(--sky); line-height:1.5; }
+  p{ margin:0 0 14px; }
+  .box{ border:1px solid var(--line); border-radius:14px; padding:16px 18px; background:var(--panel); margin-bottom:12px; }
+  .chaps{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:560px){ .chaps{grid-template-columns:1fr;} }
+  .chap{ border:1px solid var(--line); border-top:4px solid var(--c); border-radius:14px; padding:14px 16px; background:var(--panel); }
+  .chap .ce{ font-size:11px; letter-spacing:.2em; color:var(--c); margin:0 0 2px; }
+  .chap h3{ margin:0 0 6px; font-size:18px; } .chap .cs{ font-size:13.5px; margin:0 0 6px; color:var(--muted); line-height:1.7; } .chap .cn{ margin:0; font-size:13px; color:var(--c); font-weight:700; }
+  .steps{ counter-reset:s; list-style:none; padding:0; margin:0; }
+  .steps li{ counter-increment:s; position:relative; padding:14px 16px 14px 58px; margin-bottom:10px; border:1px solid var(--line); border-radius:12px; background:var(--panel); }
+  .steps li::before{ content:counter(s); position:absolute; left:16px; top:50%; transform:translateY(-50%); width:30px; height:30px; border-radius:50%; background:linear-gradient(135deg,var(--sky),var(--vio)); color:#06101c; font-weight:900; display:flex; align-items:center; justify-content:center; }
+  .feat{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:560px){ .feat{grid-template-columns:1fr;} }
+  .feat .box{ margin:0; } .feat b{ color:var(--sky); }
+  table{ width:100%; border-collapse:collapse; font-size:14px; }
+  th,td{ border-bottom:1px solid var(--line); padding:8px 8px; text-align:left; vertical-align:top; }
+  td:last-child{ text-align:right; white-space:nowrap; color:var(--muted); width:90px; }
+  tr.ch th{ color:var(--c); background:rgba(255,255,255,.04); letter-spacing:.06em; padding-top:12px; }
+  details{ border:1px solid var(--line); border-radius:12px; padding:12px 16px; margin-bottom:10px; background:var(--panel); }
+  summary{ cursor:pointer; font-weight:700; }
+  details p{ margin:10px 0 0; font-size:14.5px; }
+  .note{ font-size:13px; opacity:.85; }
+  footer{ margin-top:60px; text-align:center; font-size:13px; opacity:.85; }
+  footer a{ color:var(--ink); margin:0 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="crumb"><a href="../index.html">はぜるの作品</a> &rsaquo; ジュークボックス</nav>
+
+  <header>
+    <div class="hero">
+      <img src="../images/summer.webp" alt="" width="1600" height="1000" decoding="async" onerror="this.style.display='none'">
+      <div class="tx">
+        <p class="eyebrow">SUNO AI JUKEBOX</p>
+        <h1>ジュークボックス</h1>
+        <p class="sub">絵と一緒に聴く、オリジナル曲のプレイヤー</p>
+      </div>
+    </div>
+    <p class="catch">曲を選んで、絵の中に、ひたる。</p>
+    <div class="cta"><a class="btn" href="../music_jukebox.html">プレイヤーを開く</a></div>
+    <p class="meta">無料・登録不要・スマホ対応。音が出ます。音量にご注意ください。</p>
+  </header>
+
+<main>
+  <h2>どんなプレイヤー?</h2>
+  <p>『ジュークボックス』は、私(はぜる)がAI作曲サービスの<b>Suno AI</b>で作った、オリジナルの曲を聴くための、ブラウザのミュージックプレイヤーです。曲は全部で22曲、数えかたを変えると27テイクあります。「テイク」というのは、同じ曲を別の形で仕上げた、聴き比べ用のバージョンのことです。</p>
+  <p>曲は、4つのテーマに分けて並べてあります。夏の切なさを集めた章、宇宙をただようシンセの章、生活のすきまに溶ける章、そして、どこにも入らなかった曲を置いた章です。聴きたい気分に合わせて、章を選んでください。</p>
+  <p>このプレイヤーには、もう一つの特徴があります。再生中、画面いっぱいに、イラストが表示されます。絵には、奥行きの情報がついていて、傾けたり、指やカーソルを動かしたりすると、絵の手前と奥が、ずれて動きます。曲を聴くあいだ、絵をながめて過ごすための画面です。</p>
+
+  <h2>4つの章</h2>
+  <div class="chaps">
+<div class="chap" style="--c:#38bdf8"><p class="ce">CHAPTER 01</p><h3>あの夏の聖域</h3><p class="cs">切なくも疾走感のあるエモポップ・EDM</p><p class="cn">2曲</p></div>
+<div class="chap" style="--c:#a78bfa"><p class="ce">CHAPTER 02</p><h3>星の鼓動</h3><p class="cs">無限の宇宙を漂うフューチャー・シンセテクノ</p><p class="cn">8曲</p></div>
+<div class="chap" style="--c:#f43f5e"><p class="ce">CHAPTER 03</p><h3>日常の輪郭</h3><p class="cs">耳かき、湯気。生活の隙間に溶けるプライベート</p><p class="cn">3曲</p></div>
+<div class="chap" style="--c:#fbbf24"><p class="ce">CHAPTER 04</p><h3>未分類</h3><p class="cs">ジャンルもテーマもいろいろ。まだ居場所の決まっていない曲たち</p><p class="cn">9曲</p></div>
+  </div>
+
+  <h2>使い方</h2>
+  <ol class="steps">
+    <li><b>プレイヤーを開く。</b>スマホなどで、画面の描画に対応していると、最初に「ギャラリー」の画面が開きます。対応していない端末では、曲の一覧が並ぶ「通常画面」から始まります。</li>
+    <li><b>章を選ぶ。</b>通常画面では、上のタブから、「夏の聖域」「星の鼓動」「日常の輪郭」「未分類」を切り替えます。ギャラリーでは、☰のボタンから、曲の一覧を開けます。</li>
+    <li><b>曲をタップする。</b>曲の名前の下に並ぶ、01、02などの数字が、テイクです。数字をタップすると、その曲が流れます。</li>
+    <li><b>絵を見る。</b>ギャラリーでは、◀と▶で、絵を切り替えます。▷を押すと、次のギャラリーの先頭へ飛びます。右上の⟳で、スマホの傾きで絵を動かせます。</li>
+    <li><b>お気に入りに入れる。</b>曲の横の♡を押すと、お気に入りに入ります。「♡ お気に入り」のタブに、まとまります。</li>
+  </ol>
+
+  <h2>見どころ</h2>
+  <div class="feat">
+    <div class="box"><b>奥行きのある絵</b><br>絵は、1枚の絵と、その奥行きを表す白黒の地図(深度マップ)の、組み合わせでできています。そのため、手前のものと奥のものが、別々に動いて見えます。</div>
+    <div class="box"><b>39枚のギャラリー</b><br>ギャラリーは、3つに分かれていて、合わせて39枚の絵が入っています。曲を流したまま、好きな絵まで、めくっていけます。</div>
+    <div class="box"><b>傾きと光で、絵が動く</b><br>スマホでは、本体の傾きで、絵が動きます(許可が必要な端末もあります)。パソコンでは、カーソルが、光源のように、絵を照らします。光の粒も、ゆっくり舞います。</div>
+    <div class="box"><b>作業用BGMにも</b><br>再生中は、他のタブを開いても、音楽が止まりません。ロック画面やイヤホンから、曲の操作ができる端末もあります。作業や勉強のおともに、使ってください。</div>
+    <div class="box"><b>シャッフルとリピート</b><br>シャッフルの切り替えと、リピートの切り替え(章をぐるぐる、1曲だけ、最後で止まる)が、できます。曲名で探せる、検索欄もあります。</div>
+    <div class="box"><b>前回の続きから</b><br>お気に入りや、最後に聴いた曲、画面の設定は、お使いのブラウザに保存されます。次に開くときも、同じ状態で、聴けます。</div>
+  </div>
+
+  <h2>2つの画面</h2>
+  <div class="box">
+    <p><b>ギャラリー画面</b>:絵を全画面で見せて、曲の操作は、下のバーにまとめた画面です。画面をタップすると、バーなどが消えて、絵だけが残ります。曲を聴きながら、ぼんやり絵を見たいときに向いています。</p>
+    <p style="margin:0;"><b>通常画面</b>:章のタブ、検索、曲の一覧、再生ボタンが並ぶ、ふつうのプレイヤーです。曲を選んだり、探したりするのに向いています。左上のボタンで、ギャラリーと切り替えられ、最後に選んだ画面が、記憶されます。</p>
+  </div>
+
+  <h2>全22曲の一覧</h2>
+  <p>すべて、Suno AIで作った曲です。複数のテイクがある曲は、数字のボタンが並びます。</p>
+  <div class="box" style="padding:8px 14px;">
+    <table>
+<tr class="ch" style="--c:#38bdf8"><th colspan="2">CHAPTER 01　あの夏の聖域</th></tr><tr><td>あの夏のサンクチュアリ</td><td>3テイク</td></tr><tr><td>青の境界線</td><td>4テイク</td></tr><tr class="ch" style="--c:#a78bfa"><th colspan="2">CHAPTER 02　星の鼓動</th></tr><tr><td>Star Pulse</td><td>1テイク</td></tr><tr><td>Shredder's Lullaby</td><td>1テイク</td></tr><tr><td>Ripples in the Mirror</td><td>1テイク</td></tr><tr><td>Rain of Paint</td><td>1テイク</td></tr><tr><td>Palette of Glitches</td><td>1テイク</td></tr><tr><td>Silver Borderline</td><td>1テイク</td></tr><tr><td>エリア84 -記憶境界線</td><td>1テイク</td></tr><tr><td>Absolute Zero Panorama</td><td>1テイク</td></tr><tr class="ch" style="--c:#f43f5e"><th colspan="2">CHAPTER 03　日常の輪郭</th></tr><tr><td>耳かきの境界線</td><td>1テイク</td></tr><tr><td>耳かきの神髄</td><td>1テイク</td></tr><tr><td>湯気の境界</td><td>1テイク</td></tr><tr class="ch" style="--c:#fbbf24"><th colspan="2">CHAPTER 04　未分類</th></tr><tr><td>戦火の花</td><td>1テイク</td></tr><tr><td>Beta Testers High Sky</td><td>1テイク</td></tr><tr><td>叫べ Hello! Win! Win!</td><td>1テイク</td></tr><tr><td>煌めき億光年</td><td>1テイク</td></tr><tr><td>わちゃわちゃ</td><td>1テイク</td></tr><tr><td>五線譜の空</td><td>1テイク</td></tr><tr><td>鶴の群れが朝をつれてゆく</td><td>1テイク</td></tr><tr><td>星散る夜に。</td><td>1テイク</td></tr><tr><td>星を追いかけて</td><td>1テイク</td></tr>
+    </table>
+  </div>
+
+  <h2>遊ぶ前に</h2>
+  <div class="box">
+    <p>・無料で聴けます。会員登録やインストールは、いりません。</p>
+    <p>・曲が流れます。電車の中などでは、音量にご注意ください。</p>
+    <p>・iPhoneなどでは、ページ上で音量を変えられません。音量は、本体のボタンで、調整してください。</p>
+    <p>・ギャラリー画面は、端末の描画機能(WebGL)を使います。古い端末や、省電力のモードでは、通常画面になることがあります。</p>
+    <p style="margin:0;">・お気に入りや設定は、お使いのブラウザの中にだけ保存されます。ブラウザのデータを消したり、別の端末で開いたりすると、引き継がれません。</p>
+  </div>
+
+  <h2>よくある質問</h2>
+  <details><summary>曲は、どうやって作っているのですか?</summary><p>AI作曲サービスのSuno AIで作っています。曲の雰囲気や言葉を指定して生成し、できあがった中から、私が選んでいます。同じ曲でも、仕上がりの違うテイクが複数あるものは、全部並べています。</p></details>
+  <details><summary>曲をダウンロードできますか?</summary><p>いまのところ、ダウンロードはできません。このプレイヤーの中で、聴いてください。</p></details>
+  <details><summary>最初から絵の画面が出るのはなぜですか?</summary><p>描画に対応した端末では、最初の画面を、ギャラリーにしています。左上のボタンで、通常画面に切り替えられます。切り替えたあとは、その選択が記憶されます。</p></details>
+  <details><summary>絵が動きません。</summary><p>スマホでは、右上の⟳ボタンで、傾きの操作を許可すると、動きます。端末や、ブラウザの設定によっては、動かないことがあります。省電力のモードだと、動きがおさえられる場合もあります。</p></details>
+  <details><summary>他のタブを開くと、音楽は止まりますか?</summary><p>止まらないように作っています。ただし、端末や、ブラウザの仕様によって、長く画面を閉じていると、止まることがあります。</p></details>
+  <details><summary>BGMとして使ってもいいですか?</summary><p>聴くための、プレイヤーです。作業用などに、流して使うのは、自由です。曲を、ほかの場所に転載したり、再配布したりすることは、ご遠慮ください。</p></details>
+  <details><summary>ほかの作品もありますか?</summary><p>あります。小説や、ゲームが、<a href="../index.html">はぜるの作品トップ</a>にまとまっています。リズムゲーム『スタンプパッション』でも、Suno AIの曲を選んで遊べます。</p></details>
+
+  <div class="cta" style="margin-top:40px;"><a class="btn" href="../music_jukebox.html">プレイヤーを開く</a></div>
+  <p class="meta">無料・登録不要・スマホ対応</p>
+</main>
+
+  <footer>
+    <p><a href="../index.html">はぜるの作品トップ</a>|<a href="../about.html">このサイトについて</a>|<a href="../privacy.html">プライバシーポリシー</a></p>
+    <p>&copy; 2026 はぜる</p>
+  </footer>
+</div>
+</body>
+</html>
